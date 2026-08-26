@@ -39,6 +39,20 @@ const Footer = () => {
             )
           )}
         </div>
+        <div className="flex flex-wrap justify-center gap-5">
+          {SOCIALS.map((s) => (
+            <a
+              key={s.label}
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer me"
+              aria-label={`Surfia en ${s.label}`}
+              className="text-sm text-muted-foreground hover:text-primary transition-colors font-body"
+            >
+              {s.label}
+            </a>
+          ))}
+        </div>
         <p className="text-xs text-muted-foreground font-body">© 2026 Surfia. All rights reserved.</p>
       </div>
     </footer>
