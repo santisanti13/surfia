@@ -6,19 +6,16 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 
-interface CheckinRow {
+interface CheckinWithProfile {
   id: string;
-  user_id: string;
-  spot_id: string;
+  is_me: boolean;
+  display_name: string | null;
+  avatar_url: string | null;
   note: string | null;
   created_at: string;
   expires_at: string;
 }
 
-interface CheckinWithProfile extends CheckinRow {
-  display_name: string | null;
-  avatar_url: string | null;
-}
 
 interface Props {
   spotId: string;
@@ -52,13 +49,9 @@ const SpotCheckinLive = ({ spotId, spotName }: Props) => {
   const [, forceTick] = useState(0);
 
   const fetchCheckins = useCallback(async () => {
-    const nowIso = new Date().toISOString();
-    const { data, error } = await supabase
-      .from("spot_checkins")
-      .select("*")
-      .eq("spot_id", spotId)
-      .gt("expires_at", nowIso)
-      .order("created_at", { ascending: false });
+    const { data, error } = await supabase.rpc("get_active_spot_checkins", {
+      _spot_id: spotId,
+    });
 
     if (error || !data) {
       setCheckins([]);
@@ -66,45 +59,16 @@ const SpotCheckinLive = ({ spotId, spotName }: Props) => {
       return;
     }
 
-    const userIds = [...new Set(data.map((c) => c.user_id))];
-    let profileMap = new Map<string, { display_name: string | null; avatar_url: string | null }>();
-    if (userIds.length > 0) {
-      const { data: profiles } = await supabase
-        .from("profiles")
-        .select("user_id, display_name, avatar_url")
-        .in("user_id", userIds);
-      profileMap = new Map(
-        profiles?.map((p) => [p.user_id, { display_name: p.display_name, avatar_url: p.avatar_url }]) || []
-      );
-    }
-
-    setCheckins(
-      data.map((c) => ({
-        ...c,
-        display_name: profileMap.get(c.user_id)?.display_name ?? null,
-        avatar_url: profileMap.get(c.user_id)?.avatar_url ?? null,
-      }))
-    );
+    setCheckins(data as CheckinWithProfile[]);
     setLoading(false);
   }, [spotId]);
 
-  // Initial load + realtime
+  // Initial load + periodic refresh (checkins are no longer broadcast publicly)
   useEffect(() => {
     setLoading(true);
     fetchCheckins();
-
-    const channel = supabase
-      .channel(`spot_checkins:${spotId}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "spot_checkins", filter: `spot_id=eq.${spotId}` },
-        () => fetchCheckins()
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    const t = setInterval(() => fetchCheckins(), 45_000);
+    return () => clearInterval(t);
   }, [spotId, fetchCheckins]);
 
   // Re-render every minute to update "expira en" labels and prune visually
@@ -115,7 +79,8 @@ const SpotCheckinLive = ({ spotId, spotName }: Props) => {
 
   // Filter out anything that has now expired client-side
   const activeCheckins = checkins.filter((c) => new Date(c.expires_at).getTime() > Date.now());
-  const myCheckin = user ? activeCheckins.find((c) => c.user_id === user.id) : null;
+  const myCheckin = user ? activeCheckins.find((c) => c.is_me) : null;
+
 
   const handleCheckin = async () => {
     if (!user) {
@@ -207,7 +172,7 @@ const SpotCheckinLive = ({ spotId, spotName }: Props) => {
               <div className="flex-1 min-w-0">
                 <p className="font-body font-medium truncate">
                   {c.display_name || "Surfer"}
-                  {user && c.user_id === user.id && (
+                  {c.is_me && (
                     <span className="ml-1.5 text-[9px] text-primary uppercase tracking-wider">(tú)</span>
                   )}
                 </p>

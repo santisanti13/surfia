@@ -1,11 +1,14 @@
 import { corsHeaders } from "../_shared/cors.ts";
+import { requireAdmin } from "../_shared/admin-auth.ts";
 
 // One-shot internal runner: loops the auto-assign-aemet-ids function in default
 // "assign" mode (which now includes municipality fallback) until no more nulls
-// can be converted or a safety cap is hit. Uses ADMIN_SECRET from env so we
-// don't have to expose it. Aggregates results across batches.
+// can be converted or a safety cap is hit. Requires an authenticated admin.
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
 
   const ADMIN_SECRET = Deno.env.get("ADMIN_SECRET");
   if (!ADMIN_SECRET) {
@@ -13,6 +16,7 @@ Deno.serve(async (req) => {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
+
 
   const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/auto-assign-aemet-ids`;
   const anon = Deno.env.get("SUPABASE_ANON_KEY")!;

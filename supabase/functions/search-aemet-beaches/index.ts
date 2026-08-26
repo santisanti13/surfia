@@ -1,4 +1,5 @@
 import { corsHeaders } from "../_shared/cors.ts";
+import { requireAdmin } from "../_shared/admin-auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 // Search AEMET website for a beach name and extract the beach ID from results
@@ -31,9 +32,13 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     const body = await req.json().catch(() => ({}));
-    const searchQuery = body.query; // Optional: search a specific name
+    const searchQuery = typeof body.query === "string" ? body.query.trim().slice(0, 120) : null;
+
     
     if (searchQuery) {
       // Single search mode
@@ -49,8 +54,8 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const batchSize = body.batch_size || 5;
-    const offset = body.offset || 0;
+    const batchSize = Math.min(Math.max(Number(body.batch_size) || 5, 1), 10);
+    const offset = Math.max(Number(body.offset) || 0, 0);
 
     const { data: spots, error } = await supabase
       .from("surf_spots")
