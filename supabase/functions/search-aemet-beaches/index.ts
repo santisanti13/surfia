@@ -54,8 +54,8 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const batchSize = body.batch_size || 5;
-    const offset = body.offset || 0;
+    const batchSize = Math.min(Math.max(Number(body.batch_size) || 5, 1), 10);
+    const offset = Math.max(Number(body.offset) || 0, 0);
 
     const { data: spots, error } = await supabase
       .from("surf_spots")
