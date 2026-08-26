@@ -6,19 +6,16 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 
-interface CheckinRow {
+interface CheckinWithProfile {
   id: string;
-  user_id: string;
-  spot_id: string;
+  is_me: boolean;
+  display_name: string | null;
+  avatar_url: string | null;
   note: string | null;
   created_at: string;
   expires_at: string;
 }
 
-interface CheckinWithProfile extends CheckinRow {
-  display_name: string | null;
-  avatar_url: string | null;
-}
 
 interface Props {
   spotId: string;
