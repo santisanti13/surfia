@@ -32,6 +32,7 @@ function inferSource(referrer: string): string | null {
     if (host.includes("google")) return "google";
     if (host.includes("bing")) return "bing";
     if (host.includes("surfiaa.com")) return null;
+    if (host.includes("lovable.app") || host.includes("lovableproject.com")) return null;
     return host;
   } catch {
     return null;
