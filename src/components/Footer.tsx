@@ -1,5 +1,6 @@
 import { Waves } from "lucide-react";
 import { Link } from "react-router-dom";
+import { SOCIALS } from "@/data/socials";
 
 const Footer = () => {
   const links: Array<{ label: string; to: string }> = [
