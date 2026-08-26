@@ -18,7 +18,7 @@ const Footer = () => {
           <Waves className="h-5 w-5 text-primary" />
           <span className="font-display text-xl tracking-wide">SURFIA</span>
         </div>
-        <div className="flex gap-8">
+        <div className="flex flex-wrap justify-center gap-8">
           {links.map((link) =>
             link.to.startsWith("/") ? (
               <Link
