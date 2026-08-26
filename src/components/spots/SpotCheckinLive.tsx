@@ -172,7 +172,7 @@ const SpotCheckinLive = ({ spotId, spotName }: Props) => {
               <div className="flex-1 min-w-0">
                 <p className="font-body font-medium truncate">
                   {c.display_name || "Surfer"}
-                  {user && c.user_id === user.id && (
+                  {c.is_me && (
                     <span className="ml-1.5 text-[9px] text-primary uppercase tracking-wider">(tú)</span>
                   )}
                 </p>
