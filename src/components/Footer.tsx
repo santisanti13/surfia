@@ -1,5 +1,6 @@
 import { Waves } from "lucide-react";
 import { Link } from "react-router-dom";
+import { SOCIALS } from "@/data/socials";
 
 const Footer = () => {
   const links: Array<{ label: string; to: string }> = [
@@ -17,7 +18,7 @@ const Footer = () => {
           <Waves className="h-5 w-5 text-primary" />
           <span className="font-display text-xl tracking-wide">SURFIA</span>
         </div>
-        <div className="flex gap-8">
+        <div className="flex flex-wrap justify-center gap-8">
           {links.map((link) =>
             link.to.startsWith("/") ? (
               <Link
@@ -37,6 +38,20 @@ const Footer = () => {
               </a>
             )
           )}
+        </div>
+        <div className="flex flex-wrap justify-center gap-5">
+          {SOCIALS.map((s) => (
+            <a
+              key={s.label}
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer me"
+              aria-label={`Surfia en ${s.label}`}
+              className="text-sm text-muted-foreground hover:text-primary transition-colors font-body"
+            >
+              {s.label}
+            </a>
+          ))}
         </div>
         <p className="text-xs text-muted-foreground font-body">© 2026 Surfia. All rights reserved.</p>
       </div>
