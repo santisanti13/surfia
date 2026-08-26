@@ -32,6 +32,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AlertCheckerProvider />
+          <TrafficAttributionProvider />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/spots" element={<Spots />} />
@@ -45,6 +46,7 @@ const App = () => (
             <Route path="/blog/como-leer-previsiones-surf" element={<ComoLeerPrevisionesSurf />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/admin/aemet" element={<AdminAemet />} />
+            <Route path="/admin/traffic" element={<AdminTraffic />} />
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
