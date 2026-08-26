@@ -31,9 +31,13 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     const body = await req.json().catch(() => ({}));
-    const searchQuery = body.query; // Optional: search a specific name
+    const searchQuery = typeof body.query === "string" ? body.query.trim().slice(0, 120) : null;
+
     
     if (searchQuery) {
       // Single search mode
