@@ -409,6 +409,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_active_spot_checkins: {
+        Args: { _spot_id: string }
+        Returns: {
+          avatar_url: string
+          created_at: string
+          display_name: string
+          expires_at: string
+          id: string
+          is_me: boolean
+          note: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
