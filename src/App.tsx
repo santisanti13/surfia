@@ -15,10 +15,12 @@ import ComoLeerPrevisionesSurf from "./pages/blog/ComoLeerPrevisionesSurf";
 import BlogIndex from "./pages/blog/BlogIndex";
 import BlogPost from "./pages/blog/BlogPost";
 import AdminAemet from "./pages/AdminAemet";
+import AdminTraffic from "./pages/AdminTraffic";
 import OAuthConsent from "./pages/OAuthConsent";
 import RegionHub from "./pages/regions/RegionHub";
 import RegionPage from "./pages/regions/RegionPage";
 import AlertCheckerProvider from "./components/AlertCheckerProvider";
+import TrafficAttributionProvider from "./components/TrafficAttributionProvider";
 
 const queryClient = new QueryClient();
 
