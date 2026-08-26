@@ -1,4 +1,5 @@
 import { corsHeaders } from "../_shared/cors.ts";
+import { requireAdmin } from "../_shared/admin-auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 async function fetchWithRetry(url: string, headers: Record<string, string>, maxRetries = 3): Promise<Response> {
