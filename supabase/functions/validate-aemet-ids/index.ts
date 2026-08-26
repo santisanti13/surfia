@@ -17,10 +17,13 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   try {
     const body = await req.json().catch(() => ({}));
-    const batchSize = Math.min(body.batch_size || 5, 10);
-    const offset = body.offset || 0;
+    const batchSize = Math.min(Math.max(Number(body.batch_size) || 5, 1), 10);
+    const offset = Math.max(Number(body.offset) || 0, 0);
 
     const apiKey = Deno.env.get("AEMET_API_KEY");
     if (!apiKey) {
