@@ -59,10 +59,9 @@ const SpotReviews = ({ spotId }: SpotReviewsProps) => {
     if (data) {
       // Fetch profiles for reviewers
       const userIds = [...new Set(data.map(r => r.user_id))];
-      const { data: profiles } = await supabase
-        .from("profiles")
-        .select("user_id, display_name")
-        .in("user_id", userIds);
+      const { data: profiles } = await supabase.rpc("get_public_profiles", {
+        _user_ids: userIds,
+      });
 
       const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);
       setReviews(data.map(r => ({ ...r, profile: profileMap.get(r.user_id) || null })));
