@@ -54,8 +54,8 @@
     --hero-title: 176 42% 74%;
 
     /* Glass system (intensity 8/10) */
-    --glass-bg: 200 60% 70% / 0.10;
-    --glass-bg-strong: 200 60% 75% / 0.16;
+    --glass-bg: 213 65% 14% / 0.62;
+    --glass-bg-strong: 213 65% 12% / 0.74;
     --glass-border: 190 70% 85% / 0.22;
     --glass-blur: 22px;
     --shadow-glass: 0 8px 32px -8px hsl(213 80% 4% / 0.55), inset 0 1px 0 0 hsl(190 80% 95% / 0.16);
@@ -105,6 +105,10 @@
     background: linear-gradient(180deg, hsl(var(--ocean-mid) / 0.35), transparent);
   }
 
+  .glass-card,
+  .glass-panel {
+    text-shadow: 0 1px 2px hsl(213 80% 4% / 0.45);
+  }
   .glass-card {
     background: hsl(var(--glass-bg));
     border: 1px solid hsl(var(--glass-border));
