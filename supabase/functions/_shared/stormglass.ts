@@ -63,6 +63,12 @@ function pickSource(point: Record<string, unknown> | undefined): number | undefi
   return undefined;
 }
 
+// In-memory cache per warm instance + quota circuit breaker, so a small
+// daily quota isn't burned by every visitor.
+const SG_CACHE = new Map<string, { at: number; data: StormglassHourly[] }>();
+const SG_TTL_MS = 3 * 3600 * 1000;
+let sgBlockedUntil = 0;
+
 export async function fetchStormglassHours(
   lat: number,
   lng: number,
@@ -70,18 +76,27 @@ export async function fetchStormglassHours(
 ): Promise<StormglassHourly[] | null> {
   const apiKey = Deno.env.get("STORMGLASS_API_KEY");
   if (!apiKey) return null;
+  if (Date.now() < sgBlockedUntil) return null;
+  const key = `${lat.toFixed(2)},${lng.toFixed(2)},${hoursAhead}`;
+  const hit = SG_CACHE.get(key);
+  if (hit && Date.now() - hit.at < SG_TTL_MS) return hit.data;
   try {
     const start = Math.floor(Date.now() / 1000);
     const end = start + hoursAhead * 3600;
     const url = `https://api.stormglass.io/v2/weather/point?lat=${lat}&lng=${lng}&params=${PARAMS.join(",")}&start=${start}&end=${end}`;
     const res = await fetch(url, { headers: { Authorization: apiKey } });
     if (!res.ok) {
+      if (res.status === 402 || res.status === 429) {
+        const next = new Date();
+        next.setUTCHours(24, 0, 0, 0);
+        sgBlockedUntil = next.getTime();
+      }
       console.warn("[stormglass] HTTP", res.status, await res.text().catch(() => ""));
       return null;
     }
     const json = await res.json();
     if (!json?.hours || !Array.isArray(json.hours)) return null;
-    return json.hours.map((h: Record<string, unknown>) => ({
+    const mapped: StormglassHourly[] = json.hours.map((h: Record<string, unknown>) => ({
       time: String(h.time),
       waveHeight: pickSource(h.waveHeight as Record<string, unknown> | undefined),
       wavePeriod: pickSource(h.wavePeriod as Record<string, unknown> | undefined),
@@ -91,6 +106,8 @@ export async function fetchStormglassHours(
       waterTemperature: pickSource(h.waterTemperature as Record<string, unknown> | undefined),
       airTemperature: pickSource(h.airTemperature as Record<string, unknown> | undefined),
     }));
+    SG_CACHE.set(key, { at: Date.now(), data: mapped });
+    return mapped;
   } catch (err) {
     console.warn("[stormglass] fetch error", (err as Error).message);
     return null;

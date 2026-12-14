@@ -179,6 +179,21 @@ const SuggestSpotForm = ({ onClose, onSubmitted }: SuggestSpotFormProps) => {
           />
         </div>
 
+        <div>
+          <Label htmlFor="maps-url" className="text-xs font-body">Enlace de Google Maps (opcional)</Label>
+          <div className="flex gap-2 mt-1">
+            <Input
+              id="maps-url"
+              value={mapsUrl}
+              onChange={(e) => setMapsUrl(e.target.value)}
+              placeholder="https://maps.app.goo.gl/..."
+            />
+            <Button type="button" variant="outline" size="sm" onClick={handleResolveMapsUrl} disabled={resolving} aria-label="Importar desde Google Maps">
+              {resolving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
+            </Button>
+          </div>
+        </div>
+
         <div className="grid grid-cols-2 gap-2">
           <div>
             <Label className="text-xs font-body">Latitud</Label>

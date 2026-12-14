@@ -46,6 +46,10 @@ const SpotReviews = ({ spotId }: SpotReviewsProps) => {
   const [showForm, setShowForm] = useState(false);
 
   const fetchReviews = async () => {
+    if (!user) {
+      setReviews([]);
+      return;
+    }
     const { data } = await supabase
       .from("spot_reviews")
       .select("*")
@@ -67,7 +71,7 @@ const SpotReviews = ({ spotId }: SpotReviewsProps) => {
 
   useEffect(() => {
     fetchReviews();
-  }, [spotId]);
+  }, [spotId, user]);
 
   const handleSubmit = async () => {
     if (!user || newRating === 0) {
@@ -151,7 +155,7 @@ const SpotReviews = ({ spotId }: SpotReviewsProps) => {
       {reviews.length === 0 ? (
         <div className="text-center py-6 bg-card/40 rounded-xl border border-border/20">
           <Star className="h-8 w-8 text-ocean-mid mx-auto mb-2" />
-          <p className="text-xs text-muted-foreground font-body">Aún no hay reseñas</p>
+          <p className="text-xs text-muted-foreground font-body">{user ? "Aún no hay reseñas" : "Inicia sesión para ver las reseñas de la comunidad"}</p>
         </div>
       ) : (
         <div className="space-y-2 max-h-64 overflow-y-auto">

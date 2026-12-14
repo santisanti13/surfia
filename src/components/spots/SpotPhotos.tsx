@@ -25,6 +25,10 @@ const SpotPhotos = ({ spotId }: SpotPhotosProps) => {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!user) {
+      setPhotos([]);
+      return;
+    }
     supabase
       .from("spot_photos")
       .select("*")
@@ -33,7 +37,7 @@ const SpotPhotos = ({ spotId }: SpotPhotosProps) => {
       .then(({ data }) => {
         if (data) setPhotos(data);
       });
-  }, [spotId]);
+  }, [spotId, user]);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -107,7 +111,7 @@ const SpotPhotos = ({ spotId }: SpotPhotosProps) => {
       {photos.length === 0 ? (
         <div className="text-center py-6 bg-card/40 rounded-xl border border-border/20">
           <Camera className="h-8 w-8 text-ocean-mid mx-auto mb-2" />
-          <p className="text-xs text-muted-foreground font-body">Aún no hay fotos</p>
+          <p className="text-xs text-muted-foreground font-body">{user ? "Aún no hay fotos" : "Inicia sesión para ver las fotos de la comunidad"}</p>
           {user && (
             <p className="text-[10px] text-muted-foreground font-body mt-1">Sé el primero en subir una</p>
           )}
