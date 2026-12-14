@@ -6,6 +6,9 @@ export type Social = {
   source: string;
 };
 
+/** Buzón oficial de contacto de Surfia. */
+export const CONTACT_EMAIL = "hola@surfiaa.com";
+
 /**
  * Perfiles oficiales de Surfia. Actualiza las URLs cuando se creen las cuentas.
  * Los enlaces de la bio deben incluir ?utm_source=<source>&utm_medium=bio

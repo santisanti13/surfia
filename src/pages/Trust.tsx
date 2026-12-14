@@ -87,8 +87,8 @@ const Trust = () => {
           <Section icon={Mail} title="Contacto de seguridad">
             <p>
               Si crees haber encontrado una vulnerabilidad, escríbenos a{" "}
-              <a href="mailto:security@surfiaa.com" className="text-primary underline">
-                security@surfiaa.com
+              <a href="mailto:hola@surfiaa.com" className="text-primary underline">
+                hola@surfiaa.com
               </a>
               . Te responderemos lo antes posible.
             </p>
