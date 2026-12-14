@@ -17,6 +17,9 @@ import BlogPost from "./pages/blog/BlogPost";
 import AdminAemet from "./pages/AdminAemet";
 import AdminTraffic from "./pages/AdminTraffic";
 import OAuthConsent from "./pages/OAuthConsent";
+import ForecastToday from "./pages/seo/ForecastToday";
+import DondeSurfHoy from "./pages/seo/DondeSurfHoy";
+import SurfTrip from "./pages/seo/SurfTrip";
 import RegionHub from "./pages/regions/RegionHub";
 import RegionPage from "./pages/regions/RegionPage";
 import AlertCheckerProvider from "./components/AlertCheckerProvider";
@@ -46,6 +49,9 @@ const App = () => (
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/surf" element={<RegionHub />} />
             <Route path="/surf/:region" element={<RegionPage />} />
+            <Route path="/donde-hacer-surf-hoy" element={<DondeSurfHoy />} />
+            <Route path="/prevision-surf/:slug" element={<ForecastToday />} />
+            <Route path="/surf-trip-espana" element={<SurfTrip />} />
             <Route path="/trust" element={<Trust />} />
             <Route path="/blog" element={<BlogIndex />} />
             <Route path="/blog/como-leer-previsiones-surf" element={<ComoLeerPrevisionesSurf />} />

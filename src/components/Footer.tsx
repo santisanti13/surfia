@@ -5,6 +5,8 @@ import { CONTACT_EMAIL, SOCIALS } from "@/data/socials";
 const Footer = () => {
   const links: Array<{ label: string; to: string }> = [
     { label: "Surf en España", to: "/surf" },
+    { label: "Dónde hacer surf hoy", to: "/donde-hacer-surf-hoy" },
+    { label: "Surf trip", to: "/surf-trip-espana" },
     { label: "Blog", to: "/blog" },
     { label: "Guía de previsiones", to: "/blog/como-leer-previsiones-surf" },
     { label: "Trust & Security", to: "/trust" },

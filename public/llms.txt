@@ -29,3 +29,23 @@ SURFIA combina datos de AEMET, Stormglass y Open-Meteo con un motor de puntuaci�
 - [Calendario de olas en España](/blog/cuando-hay-olas-en-espana): Consistencia de swell mes a mes y por costa.
 - [Mareas y surf](/blog/mareas-y-surf): Marea óptima por tipo de fondo y cómo leer el coeficiente.
 - [Cómo elegir tabla de surf](/blog/como-elegir-tabla-de-surf): Litraje por peso y nivel, tipos de tabla y ola.
+
+## Previsión de surf hoy
+- [Dónde hacer surf hoy](https://surfiaa.com/donde-hacer-surf-hoy)
+- [Surf trip por España](https://surfiaa.com/surf-trip-espana)
+- [Previsión de surf hoy: norte](https://surfiaa.com/prevision-surf/norte)
+- [Previsión de surf hoy: sur](https://surfiaa.com/prevision-surf/sur)
+- [Previsión de surf hoy: mediterraneo](https://surfiaa.com/prevision-surf/mediterraneo)
+- [Previsión de surf hoy: galicia](https://surfiaa.com/prevision-surf/galicia)
+- [Previsión de surf hoy: cantabria](https://surfiaa.com/prevision-surf/cantabria)
+- [Previsión de surf hoy: asturias](https://surfiaa.com/prevision-surf/asturias)
+- [Previsión de surf hoy: pais-vasco](https://surfiaa.com/prevision-surf/pais-vasco)
+- [Previsión de surf hoy: canarias](https://surfiaa.com/prevision-surf/canarias)
+- [Previsión de surf hoy: valencia](https://surfiaa.com/prevision-surf/valencia)
+- [Previsión de surf hoy: barcelona](https://surfiaa.com/prevision-surf/barcelona)
+- [Previsión de surf hoy: malaga](https://surfiaa.com/prevision-surf/malaga)
+- [Previsión de surf hoy: cadiz](https://surfiaa.com/prevision-surf/cadiz)
+- [Previsión de surf hoy: san-sebastian](https://surfiaa.com/prevision-surf/san-sebastian)
+- [Previsión de surf hoy: santander](https://surfiaa.com/prevision-surf/santander)
+- [Previsión de surf hoy: gijon](https://surfiaa.com/prevision-surf/gijon)
+- [Previsión de surf hoy: a-coruna](https://surfiaa.com/prevision-surf/a-coruna)

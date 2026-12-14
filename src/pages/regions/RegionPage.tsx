@@ -1,3 +1,4 @@
+import { getZone } from "@/data/surfZones";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Compass, MapPin, Thermometer, Wind } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -136,6 +137,11 @@ const RegionPage = () => {
                   Ver mapa de spots <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
+              {getZone(region.slug) && (
+                <Link to={`/prevision-surf/${region.slug}`}>
+                  <Button variant="outline" className="rounded-full">Previsión de surf hoy en {region.shortName}</Button>
+                </Link>
+              )}
               <Link to="/alerts">
                 <Button variant="outline" className="rounded-full">Crear una alerta</Button>
               </Link>
