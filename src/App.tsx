@@ -23,6 +23,7 @@ import SurfTrip from "./pages/seo/SurfTrip";
 import RegionHub from "./pages/regions/RegionHub";
 import RegionPage from "./pages/regions/RegionPage";
 import AlertCheckerProvider from "./components/AlertCheckerProvider";
+import NotificationsPrompt from "./components/NotificationsPrompt";
 import { PageTransition, GlobalScrollProgress, CursorGlow, ScrollReveal } from "./components/motion/GlobalMotion";
 import TrafficAttributionProvider from "./components/TrafficAttributionProvider";
 
@@ -36,6 +37,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AlertCheckerProvider />
+          <NotificationsPrompt />
           <TrafficAttributionProvider />
           <GlobalScrollProgress />
           <CursorGlow />

@@ -1,8 +1,7 @@
 # Roadmap
 
-## Correo de Surfia + redes sociales
-
-- [x] Comprobar DNS y correo de `surfiaa.com` (IONOS, MX activos)
-- [x] Centralizar el correo de contacto en `hola@surfiaa.com` (footer, Trust, JSON-LD)
-- [x] Explicar cómo activar el buzón: IONOS sin tocar DNS vs Zoho cambiando los MX
-- [ ] Reconfigurar el envío de correos de la app sobre `surfiaa.com` (hoy apunta a `surfia.com`, caducado)
+- [x] Avisos emergentes cuando Surfia está instalada como web app (permiso + notificación del sistema)
+- [x] Registro del service worker solo en producción, nunca en preview
+- [ ] Avisos con la app cerrada y el móvil bloqueado (push real) — bloqueado: faltan las claves de Firebase del usuario
+- [ ] Guardar el token de push de cada dispositivo en la base de datos — bloqueado: depende del paso anterior
+- [ ] Función que envíe el push cuando se cumpla una alerta — bloqueado: depende del paso anterior

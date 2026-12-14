@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { showSystemNotification } from "@/lib/pwa";
 
 interface AlertCheck {
   id: string;
@@ -113,13 +114,13 @@ export function useAlertChecker() {
             }
           );
 
-          // Try browser notification
-          if ("Notification" in window && Notification.permission === "granted") {
-            new Notification(`🏄 ¡Buenas condiciones en ${spot.name}!`, {
-              body: `Olas de ${weather.oleaje?.altura} con viento ${weather.viento?.velocidad}${distText}`,
-              icon: "/favicon.ico",
-            });
-          }
+          // System pop-up: shows over the installed web app too
+          await showSystemNotification({
+            title: `🏄 ¡Buenas condiciones en ${spot.name}!`,
+            body: `Olas de ${weather.oleaje?.altura} con viento ${weather.viento?.velocidad}${distText}`,
+            tag: `alert-${alert.id}`,
+            url: `/spots?spot=${spot.id}`,
+          });
         }
       } catch {
         // Skip on error
@@ -129,11 +130,6 @@ export function useAlertChecker() {
 
   useEffect(() => {
     if (!user) return;
-
-    // Request notification permission
-    if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission();
-    }
 
     // Check immediately, then every 10 minutes
     const timeout = setTimeout(checkAlerts, 3000);
