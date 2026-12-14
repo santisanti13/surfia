@@ -1,6 +1,8 @@
 import { Waves, Wind, Thermometer, ArrowRight, MapPin, ChevronDown, Compass, BarChart3, Radio, Bell } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion, type Easing } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring, type Easing } from "framer-motion";
+import { useRef } from "react";
+import { ScrollProgress, KineticTitle, Marquee, TiltCard, Counter } from "@/components/landing/Motion";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import SpotCard from "@/components/SpotCard";
@@ -54,6 +56,14 @@ const fadeUp = {
 };
 
 const Index = () => {
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const { scrollYProgress: heroP } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const imgScale = useTransform(heroP, [0, 1], [1, 1.25]);
+  const imgY = useTransform(heroP, [0, 1], ["0%", "20%"]);
+  const contentY = useTransform(heroP, [0, 1], ["0%", "-40%"]);
+  const contentOpacity = useTransform(heroP, [0, 0.7], [1, 0]);
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Seo
@@ -61,11 +71,12 @@ const Index = () => {
         description="Encuentra olas allá donde estés. Previsión de oleaje, viento y mareas en tiempo real para los mejores spots de surf de España, con alertas inteligentes."
         path="/"
       />
+      <ScrollProgress progress={progress} />
       <Navbar />
 
       {/* Hero */}
-      <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0">
+      <section ref={heroRef} className="relative h-screen flex items-center justify-center overflow-hidden">
+        <motion.div style={{ scale: imgScale, y: imgY }} className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1502680390469-be75c86b636f?q=80&w=2070&auto=format&fit=crop"
             alt="Surfer catching a wave"
@@ -76,18 +87,14 @@ const Index = () => {
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/40 to-background" />
-        </div>
+        </motion.div>
 
-        <div className="relative z-10 text-center px-4 max-w-4xl">
-          <motion.h1
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="text-[8rem] md:text-[12rem] leading-none font-display tracking-tight text-gradient-ocean drop-shadow-[0_8px_40px_hsl(190_60%_50%/0.35)]"
-          >
-            SURFIA
+        <motion.div style={{ y: contentY, opacity: contentOpacity }} className="relative z-10 text-center px-4 max-w-4xl">
+          <h1 className="text-[6.5rem] sm:text-[8rem] md:text-[12rem] leading-none font-display tracking-tight text-gradient-ocean drop-shadow-[0_8px_40px_hsl(190_60%_50%/0.35)] overflow-hidden">
+            <KineticTitle text="SURFIA" />
+            <span className="sr-only">SURFIA</span>
             <span className="sr-only"> — Previsión de surf en tiempo real en España</span>
-          </motion.h1>
+          </h1>
           <motion.p
             initial="hidden"
             animate="visible"
@@ -132,7 +139,7 @@ const Index = () => {
               </Link>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
 
         <motion.div
           animate={{ y: [0, 10, 0] }}
@@ -142,6 +149,8 @@ const Index = () => {
           <ChevronDown className="h-8 w-8" />
         </motion.div>
       </section>
+
+      <Marquee items={["Mundaka", "Zarautz", "El Confital", "Rodiles", "Somo", "El Palmar", "La Santa", "Pantín", "Sopelana"]} />
 
       {/* Trending Spots */}
       <section className="py-24 px-4">
@@ -175,7 +184,9 @@ const Index = () => {
                 variants={fadeUp}
                 custom={i + 1}
               >
-                <SpotCard {...spot} />
+                <TiltCard className="rounded-2xl">
+                  <SpotCard {...spot} />
+                </TiltCard>
               </motion.div>
             ))}
           </div>
@@ -239,18 +250,18 @@ const Index = () => {
             viewport={{ once: true }}
             variants={fadeUp}
             custom={2}
-            className="glass-card rounded-2xl p-8 glow-primary"
           >
+          <TiltCard className="glass-card rounded-2xl p-8 glow-primary">
             <div className="text-center mb-8">
-              <p className="text-sm text-muted-foreground uppercase tracking-widest font-body">Current Swell</p>
-              <p className="text-7xl font-display mt-2 text-gradient-ocean">6.5ft</p>
-              <p className="text-muted-foreground font-body mt-1">@ 14s WNW</p>
+              <p className="text-sm text-muted-foreground uppercase tracking-widest font-body">Mar de fondo actual</p>
+              <p className="text-7xl font-display mt-2 text-gradient-ocean"><Counter to={2.1} decimals={1} suffix=" m" /></p>
+              <p className="text-muted-foreground font-body mt-1">@ <Counter to={14} /> s ONO</p>
             </div>
             <div className="grid grid-cols-3 gap-4">
               {[
-                { icon: Waves, label: "Swell", value: "6-8 ft" },
-                { icon: Wind, label: "Wind", value: "12 kts" },
-                { icon: Thermometer, label: "Water", value: "22°C" },
+                { icon: Waves, label: "Oleaje", value: "2-2,5 m" },
+                { icon: Wind, label: "Viento", value: "12 nudos" },
+                { icon: Thermometer, label: "Agua", value: "16°C" },
               ].map((item) => (
                 <div key={item.label} className="text-center p-4 rounded-xl glass-card glass-hover">
                   <item.icon className="h-5 w-5 text-primary mx-auto mb-2" />
@@ -259,6 +270,7 @@ const Index = () => {
                 </div>
               ))}
             </div>
+          </TiltCard>
           </motion.div>
         </div>
       </section>
