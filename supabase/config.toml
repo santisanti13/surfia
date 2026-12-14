@@ -15,3 +15,5 @@ project_id = "zaujdnwzngtcnfektfgj"
     verify_jwt = false
   [functions.auto-assign-aemet-ids]
     verify_jwt = false
+  [functions.daily-add-spots]
+    verify_jwt = false
