@@ -250,3 +250,10 @@
 .spot-scroll::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--primary) / 0.6);
 }
+
+@layer utilities {
+  .reveal-init { opacity: 0; transform: translateY(28px) scale(0.98); filter: blur(4px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1), filter .7s ease; }
+  .reveal-init.reveal-in { opacity: 1; transform: none; filter: none; }
+  a { transition: color .2s ease, opacity .2s ease; }
+  @media (prefers-reduced-motion: reduce) { .reveal-init { opacity: 1; transform: none; filter: none; } }
+}

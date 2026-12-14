@@ -20,6 +20,7 @@ import OAuthConsent from "./pages/OAuthConsent";
 import RegionHub from "./pages/regions/RegionHub";
 import RegionPage from "./pages/regions/RegionPage";
 import AlertCheckerProvider from "./components/AlertCheckerProvider";
+import { PageTransition, GlobalScrollProgress, CursorGlow, ScrollReveal } from "./components/motion/GlobalMotion";
 import TrafficAttributionProvider from "./components/TrafficAttributionProvider";
 
 const queryClient = new QueryClient();
@@ -33,6 +34,10 @@ const App = () => (
         <BrowserRouter>
           <AlertCheckerProvider />
           <TrafficAttributionProvider />
+          <GlobalScrollProgress />
+          <CursorGlow />
+          <ScrollReveal />
+          <PageTransition>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/spots" element={<Spots />} />
@@ -50,6 +55,7 @@ const App = () => (
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </PageTransition>
         </BrowserRouter>
       </AuthProvider>
     </TooltipProvider>

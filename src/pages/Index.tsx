@@ -2,7 +2,7 @@ import { Waves, Wind, Thermometer, ArrowRight, MapPin, ChevronDown, Compass, Bar
 import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform, useSpring, type Easing } from "framer-motion";
 import { useRef } from "react";
-import { ScrollProgress, KineticTitle, Marquee, TiltCard, Counter } from "@/components/landing/Motion";
+import { KineticTitle, Marquee, TiltCard, Counter } from "@/components/landing/Motion";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import SpotCard from "@/components/SpotCard";
@@ -57,8 +57,6 @@ const fadeUp = {
 
 const Index = () => {
   const heroRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   const { scrollYProgress: heroP } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const imgScale = useTransform(heroP, [0, 1], [1, 1.25]);
   const imgY = useTransform(heroP, [0, 1], ["0%", "20%"]);
@@ -71,7 +69,6 @@ const Index = () => {
         description="Encuentra olas allá donde estés. Previsión de oleaje, viento y mareas en tiempo real para los mejores spots de surf de España, con alertas inteligentes."
         path="/"
       />
-      <ScrollProgress progress={progress} />
       <Navbar />
 
       {/* Hero */}
