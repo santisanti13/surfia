@@ -23,7 +23,7 @@ const SpotCard = ({ name, location, image, swell, wind, temp, rating }: SpotCard
         <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent" />
         <span
           className={`absolute top-4 right-4 text-xs font-body font-bold uppercase tracking-widest px-3 py-1 rounded-full ${
-            rating === "Epic" ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground"
+            rating === "Épico" ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground"
           }`}
         >
           {rating}
