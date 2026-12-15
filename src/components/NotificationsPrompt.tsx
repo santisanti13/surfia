@@ -73,7 +73,7 @@ export default function NotificationsPrompt() {
               type="button"
               onClick={dismiss}
               aria-label="Cerrar el aviso de notificaciones"
-              className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+              className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>

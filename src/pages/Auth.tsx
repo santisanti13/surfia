@@ -77,7 +77,7 @@ const Auth = () => {
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
             <Waves className="h-8 w-8 text-primary" />
-            <span className="font-display text-4xl tracking-wide">SURFIA</span>
+            <span className="font-display text-4xl font-semibold tracking-tight lowercase">surfia</span>
           </div>
           <p className="text-muted-foreground font-body">
             {isLogin ? "Inicia sesión para gestionar tus alertas y favoritos" : "Crea tu cuenta para recibir alertas de olas"}

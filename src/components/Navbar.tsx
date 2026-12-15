@@ -24,20 +24,23 @@ const Navbar = () => {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 px-3 pt-3">
       <div
-        className={`max-w-7xl mx-auto px-6 h-16 flex items-center justify-between rounded-2xl transition-all duration-500 ${
+        className={`max-w-7xl mx-auto px-6 h-16 flex items-center justify-between rounded-full transition-all duration-500 ${
           scrolled ? "glass-panel" : "glass-card"
         }`}
       >
-        <Link to="/" className="flex items-center gap-2">
-          
-          <span className="font-display text-2xl tracking-wide">SURFIA</span>
+        <Link to="/" className="flex items-center gap-1 text-ocean-deep">
+          <span className="font-display text-2xl font-semibold tracking-tight lowercase">surfia</span>
+          <svg aria-hidden viewBox="0 0 28 12" className="h-3 w-7 -mt-3 text-primary" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="M1 4c4-4 8 3 13 0s8-3 13 0" />
+            <path d="M5 9c3-3 6 2 10 0s6-2 9 0" opacity=".55" />
+          </svg>
         </Link>
         <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
             <Link
               key={link.label}
               to={link.href}
-              className="text-sm font-body font-medium tracking-widest uppercase text-foreground/70 hover:text-primary transition-colors duration-300"
+              className="text-sm font-body font-medium text-foreground/75 hover:text-primary transition-colors duration-300"
             >
               {link.label}
             </Link>

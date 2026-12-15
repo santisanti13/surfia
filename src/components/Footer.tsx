@@ -18,7 +18,7 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
         <div className="flex items-center gap-2">
           <Waves className="h-5 w-5 text-primary" />
-          <span className="font-display text-xl tracking-wide">SURFIA</span>
+          <span className="font-display text-xl font-semibold tracking-tight lowercase">surfia</span>
         </div>
         <div className="flex flex-wrap justify-center gap-8">
           {links.map((link) =>

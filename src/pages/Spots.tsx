@@ -299,7 +299,7 @@ const Spots = () => {
           </div>
         ) : (
           <>
-            <div ref={mapContainerRef} className="h-full w-full z-0" style={{ background: "#f0f4f8" }} />
+            <div ref={mapContainerRef} className="h-full w-full z-0" style={{ background: "hsl(var(--background))" }} />
 
 
             {/* Desktop sidebar */}
@@ -345,7 +345,7 @@ const Spots = () => {
                 onClick={() => setShowHeatMap(!showHeatMap)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl border shadow-lg font-body text-xs font-bold transition-all duration-300 backdrop-blur-xl w-[100px] justify-center ${
                   showHeatMap 
-                    ? "bg-gradient-to-r from-orange-500 to-rose-500 text-white border-transparent" 
+                    ? "bg-coral text-ocean-deep border-transparent" 
                     : "glass-card text-muted-foreground border-border/50 hover:bg-muted hover:text-foreground"
                 }`}
               >
@@ -387,7 +387,7 @@ const Spots = () => {
                 aria-label={showHeatMap ? "Ocultar mapa de calor de olas" : "Mostrar mapa de calor de olas"}
                 className={`w-9 h-9 rounded-xl border shadow-lg flex items-center justify-center transition-all duration-300 backdrop-blur-xl ${
                   showHeatMap 
-                    ? "bg-gradient-to-br from-orange-500 to-rose-500 text-white border-transparent" 
+                    ? "bg-coral text-ocean-deep border-transparent" 
                     : "glass-card text-muted-foreground border-border/50"
                 }`}
               >

@@ -20,17 +20,17 @@ const SpotCard = ({ name, location, image, swell, wind, temp, rating }: SpotCard
           loading="lazy"
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ocean-deep/80 via-transparent to-transparent" />
         <span
           className={`absolute top-4 right-4 text-xs font-body font-bold uppercase tracking-widest px-3 py-1 rounded-full ${
-            rating === "Épico" ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground"
+            rating === "Épico" ? "bg-coral text-ocean-deep" : "bg-card text-ocean-deep"
           }`}
         >
           {rating}
         </span>
-        <div className="absolute bottom-4 left-4">
+        <div className="absolute bottom-4 left-4 text-primary-foreground">
           <h3 className="text-2xl font-display">{name}</h3>
-          <p className="text-sm text-muted-foreground font-body flex items-center gap-1 mt-1">
+          <p className="text-sm text-primary-foreground/85 font-body flex items-center gap-1 mt-1">
             <MapPin className="h-3 w-3" /> {location}
           </p>
         </div>

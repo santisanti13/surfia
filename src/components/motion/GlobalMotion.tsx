@@ -11,7 +11,7 @@ export const PageTransition = ({ children }: { children: ReactNode }) => {
       <motion.div
         key={`curtain-${pathname}`}
         aria-hidden
-        className="fixed inset-0 z-[70] bg-primary pointer-events-none origin-top"
+        className="fixed inset-0 z-[70] bg-accent pointer-events-none origin-top"
         initial={{ scaleY: 1 }}
         animate={{ scaleY: 0 }}
         transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
@@ -50,7 +50,7 @@ export const CursorGlow = () => {
     <motion.div
       aria-hidden
       style={{ x: sx, y: sy }}
-      className="fixed top-0 left-0 w-[400px] h-[400px] rounded-full pointer-events-none z-[55] mix-blend-screen bg-[radial-gradient(circle,hsl(var(--primary)/0.10),transparent_65%)] hidden md:block"
+      className="fixed top-0 left-0 w-[400px] h-[400px] rounded-full pointer-events-none z-[55] mix-blend-multiply bg-[radial-gradient(circle,hsl(var(--primary)/0.10),transparent_65%)] hidden md:block"
     />
   );
 };

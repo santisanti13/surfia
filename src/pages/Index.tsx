@@ -83,11 +83,11 @@ const Index = () => {
             decoding="async"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/40 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/85 via-background/70 to-background" />
         </motion.div>
 
         <motion.div style={{ y: contentY, opacity: contentOpacity }} className="relative z-10 text-center px-4 max-w-4xl">
-          <h1 className="text-[6.5rem] sm:text-[8rem] md:text-[12rem] leading-none font-display tracking-tight text-gradient-ocean drop-shadow-[0_8px_40px_hsl(190_60%_50%/0.35)] overflow-hidden">
+          <h1 className="text-[6.5rem] sm:text-[8rem] md:text-[12rem] leading-none font-display tracking-tight text-gradient-ocean overflow-hidden">
             <KineticTitle text="SURFIA" />
             <span className="sr-only">SURFIA</span>
             <span className="sr-only"> — Previsión de surf en tiempo real en España</span>
@@ -99,11 +99,11 @@ const Index = () => {
               hidden: {},
               visible: { transition: { delayChildren: 0.4, staggerChildren: 0.04 } },
             }}
-            className="text-lg md:text-xl text-foreground max-w-2xl mx-auto mt-6 font-body font-medium leading-relaxed tracking-wide [text-shadow:0_2px_12px_hsl(213_80%_6%/0.85)]"
+            className="text-lg md:text-xl text-foreground max-w-2xl mx-auto mt-6 font-body font-medium leading-relaxed"
           >
             {"Previsión de olas en tiempo real cerca de ti. Consulta oleaje, viento y marejada en los mejores spots de surf."
               .split(" ")
-              .map((word, i) => (
+              .flatMap((word, i) => [i > 0 ? " " : "", (
                 <motion.span
                   key={i}
                   variants={{
@@ -111,11 +111,11 @@ const Index = () => {
                     visible: { opacity: 1, y: 0, filter: "blur(0px)" },
                   }}
                   transition={{ duration: 0.5, ease: "easeOut" }}
-                  className="inline-block mr-[0.28em]"
+                  className="inline-block"
                 >
                   {word}
                 </motion.span>
-              ))}
+              )])}
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}

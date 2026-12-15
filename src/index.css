@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Boogaloo&family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 @import url('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
 @import url('https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css');
 @import url('https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css');
@@ -9,68 +9,67 @@
 
 @layer base {
   :root {
-    /* Ocean Deep — glassmorphism dark palette */
-    --background: 213 68% 12%;
-    --foreground: 190 40% 96%;
+    /* Arena — tema claro: arena, océano, espuma y coral */
+    --background: 36 48% 92%;
+    --foreground: 211 64% 16%;
 
-    --card: 209 60% 20%;
-    --card-foreground: 190 40% 96%;
+    --card: 36 45% 97%;
+    --card-foreground: 211 64% 16%;
 
-    --popover: 213 62% 14%;
-    --popover-foreground: 190 40% 96%;
+    --popover: 36 45% 97%;
+    --popover-foreground: 211 64% 16%;
 
-    --primary: 190 55% 46%;
-    --primary-foreground: 213 68% 10%;
+    --primary: 176 55% 32%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 209 50% 24%;
-    --secondary-foreground: 190 35% 92%;
+    --secondary: 34 45% 86%;
+    --secondary-foreground: 211 64% 16%;
 
-    --muted: 209 45% 26%;
-    --muted-foreground: 195 30% 78%;
+    --muted: 35 35% 88%;
+    --muted-foreground: 211 28% 34%;
 
-    --accent: 174 40% 55%;
-    --accent-foreground: 213 68% 10%;
+    --accent: 174 38% 86%;
+    --accent-foreground: 211 64% 16%;
 
-    --destructive: 0 72% 58%;
+    --destructive: 4 70% 46%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 200 40% 55% / 0.22;
-    --input: 209 45% 28%;
-    --ring: 187 45% 55%;
+    --border: 33 28% 80%;
+    --input: 34 28% 80%;
+    --ring: 176 55% 32%;
 
-    --radius: 1rem;
+    --radius: 1.25rem;
 
-    --ocean-deep: 213 68% 12%;
-    --ocean-mid: 209 58% 27%;
-    --ocean-light: 191 55% 40%;
-    --foam: 176 42% 74%;
-    --sand: 35 30% 75%;
-    --coral: 15 80% 62%;
+    --ocean-deep: 211 64% 16%;
+    --ocean-mid: 207 45% 30%;
+    --ocean-light: 176 47% 40%;
+    --foam: 176 47% 40%;
+    --sand: 34 45% 84%;
+    --coral: 13 92% 66%;
 
-    --font-display: 'Bebas Neue', sans-serif;
-    --font-hero: 'Boogaloo', cursive;
-    --font-body: 'Inter', sans-serif;
+    --font-display: 'DM Sans', sans-serif;
+    --font-hero: 'DM Sans', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
 
-    --hero-title: 176 42% 74%;
+    --hero-title: 211 64% 16%;
 
-    /* Glass system (intensity 8/10) */
-    --glass-bg: 213 65% 14% / 0.62;
-    --glass-bg-strong: 213 65% 12% / 0.74;
-    --glass-border: 190 70% 85% / 0.22;
-    --glass-blur: 22px;
-    --shadow-glass: 0 8px 32px -8px hsl(213 80% 4% / 0.55), inset 0 1px 0 0 hsl(190 80% 95% / 0.16);
-    --gradient-aurora: radial-gradient(60% 60% at 15% 0%, hsl(191 55% 40% / 0.35), transparent 70%),
-      radial-gradient(50% 50% at 90% 20%, hsl(174 45% 50% / 0.25), transparent 70%),
-      radial-gradient(60% 60% at 50% 100%, hsl(209 58% 27% / 0.6), transparent 70%);
+    /* Tarjetas suaves (antes cristal) */
+    --glass-bg: 36 45% 97% / 0.9;
+    --glass-bg-strong: 36 45% 98% / 0.96;
+    --glass-border: 0 0% 100% / 0.85;
+    --glass-blur: 14px;
+    --shadow-glass: 0 14px 34px -16px hsl(28 35% 35% / 0.32), 0 2px 6px -2px hsl(28 35% 35% / 0.12), inset 0 1px 0 0 hsl(0 0% 100% / 0.9);
+    --gradient-aurora: radial-gradient(60% 50% at 10% 0%, hsl(176 47% 40% / 0.08), transparent 70%),
+      radial-gradient(50% 50% at 95% 15%, hsl(13 92% 66% / 0.07), transparent 70%);
 
-    --sidebar-background: 213 62% 14%;
-    --sidebar-foreground: 190 35% 90%;
-    --sidebar-primary: 190 55% 46%;
-    --sidebar-primary-foreground: 213 68% 10%;
-    --sidebar-accent: 209 50% 24%;
-    --sidebar-accent-foreground: 190 35% 92%;
-    --sidebar-border: 200 40% 55% / 0.22;
-    --sidebar-ring: 187 45% 55%;
+    --sidebar-background: 36 45% 96%;
+    --sidebar-foreground: 211 64% 16%;
+    --sidebar-primary: 176 55% 32%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 174 38% 86%;
+    --sidebar-accent-foreground: 211 64% 16%;
+    --sidebar-border: 33 28% 80%;
+    --sidebar-ring: 176 55% 32%;
   }
 }
 
@@ -88,6 +87,8 @@
 
   h1, h2, h3 {
     font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
   ::selection {
@@ -98,31 +99,27 @@
 @layer utilities {
   .text-gradient-ocean {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(var(--foam)), hsl(var(--primary)));
+    background-image: linear-gradient(135deg, hsl(var(--ocean-deep)), hsl(var(--primary)));
   }
 
   .bg-ocean-gradient {
-    background: linear-gradient(180deg, hsl(var(--ocean-mid) / 0.35), transparent);
+    background: linear-gradient(180deg, hsl(var(--accent) / 0.55), transparent);
   }
 
-  .glass-card,
-  .glass-panel {
-    text-shadow: 0 1px 2px hsl(213 80% 4% / 0.45);
-  }
   .glass-card {
     background: hsl(var(--glass-bg));
     border: 1px solid hsl(var(--glass-border));
     box-shadow: var(--shadow-glass);
-    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(110%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(110%);
   }
 
   .glass-panel {
     background: hsl(var(--glass-bg-strong));
     border: 1px solid hsl(var(--glass-border));
     box-shadow: var(--shadow-glass);
-    backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(180%);
-    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(180%);
+    backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(110%);
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(110%);
   }
 
   .glass-hover {
@@ -142,47 +139,47 @@
   }
 
   .bg-ocean-foam {
-    background: hsl(190 40% 96%);
+    background: hsl(var(--card));
   }
 
   .spot-list-card {
-    background: hsl(190 40% 96% / 0.92);
+    background: hsl(var(--card));
     color: hsl(var(--ocean-deep));
     border: 1px solid hsl(var(--border));
-    box-shadow: inset 0 1px 0 hsl(var(--ocean-deep) / 0.04);
+    box-shadow: var(--shadow-glass);
   }
   .spot-list-card:hover,
   .spot-list-card:focus-visible {
-    background: hsl(190 40% 92%);
+    background: hsl(0 0% 100%);
     border-color: hsl(var(--primary) / 0.45);
   }
   .spot-list-card-active {
-    background: hsl(200 55% 86% / 0.95);
+    background: hsl(var(--accent));
     color: hsl(var(--ocean-deep));
     border-color: hsl(var(--primary) / 0.6);
-    box-shadow: 0 0 0 1px hsl(var(--primary) / 0.25), inset 0 1px 0 hsl(var(--foreground) / 0.25);
+    box-shadow: 0 0 0 1px hsl(var(--primary) / 0.25), var(--shadow-glass);
   }
 
   /* Panel de detalle: fondo claro y tipografía azul oscuro legible */
   .spot-detail-panel {
-    background: hsl(190 40% 96% / 0.97);
+    background: hsl(var(--background) / 0.98);
     color: hsl(var(--ocean-deep));
-    backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(150%);
-    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(150%);
+    backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(110%);
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(110%);
   }
   .spot-detail-panel .glass-card,
   .spot-detail-panel .glass-panel {
-    background: hsl(200 45% 91% / 0.95);
+    background: hsl(var(--card));
     border-color: hsl(var(--ocean-deep) / 0.14);
     color: hsl(var(--ocean-deep));
-    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.5);
+    box-shadow: var(--shadow-glass);
   }
   .spot-detail-panel .text-muted-foreground {
     color: hsl(var(--ocean-mid)) !important;
   }
   .spot-detail-panel .text-primary,
   .spot-detail-panel .text-accent {
-    color: hsl(var(--ocean-mid)) !important;
+    color: hsl(var(--primary)) !important;
   }
   .spot-detail-panel .text-foreground {
     color: hsl(var(--ocean-deep)) !important;
@@ -199,16 +196,16 @@
   .spot-detail-panel .spot-dark-action {
     background: hsl(var(--ocean-deep));
     border-color: hsl(var(--ocean-deep));
-    color: hsl(var(--foreground)) !important;
+    color: hsl(0 0% 100%) !important;
   }
   .spot-detail-panel .spot-dark-action:hover {
     background: hsl(var(--ocean-mid));
-    color: hsl(var(--foreground)) !important;
+    color: hsl(0 0% 100%) !important;
   }
   .spot-detail-panel input,
   .spot-detail-panel textarea {
     color: hsl(var(--ocean-deep));
-    background: hsl(190 40% 98% / 0.95);
+    background: hsl(0 0% 100%);
   }
   .spot-detail-panel input::placeholder,
   .spot-detail-panel textarea::placeholder {
@@ -219,17 +216,17 @@
 
 
   .glow-primary {
-    box-shadow: 0 0 60px -18px hsl(var(--primary) / 0.55), var(--shadow-glass);
+    box-shadow: 0 16px 34px -16px hsl(var(--coral) / 0.7), var(--shadow-glass);
   }
 }
 
 
-/* Leaflet blends better with the dark glass theme */
 .leaflet-container {
-  background: hsl(var(--ocean-deep));
+  background: hsl(var(--background));
+  font-family: var(--font-body);
 }
 .leaflet-tile-pane {
-  filter: saturate(0.85) brightness(0.82) contrast(1.05);
+  filter: saturate(0.8) sepia(0.08);
 }
 
 /* Sidebar scrollbar */
