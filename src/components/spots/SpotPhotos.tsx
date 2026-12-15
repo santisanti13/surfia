@@ -17,6 +17,32 @@ interface SpotPhoto {
   user_id: string;
 }
 
+const BUCKET = "spot-photos";
+
+// Older rows keep a full public link; newer ones keep only the file path.
+export function photoStoragePath(value: string): string {
+  const marker = `/${BUCKET}/`;
+  const at = value.indexOf(marker);
+  const path = at >= 0 ? value.slice(at + marker.length) : value;
+  return decodeURIComponent(path.split("?")[0]);
+}
+
+// Photos are private: each one is shown through a link that expires in an hour.
+async function loadPhotos(spotId: string): Promise<SpotPhoto[]> {
+  const { data } = await supabase
+    .from("spot_photos")
+    .select("*")
+    .eq("spot_id", spotId)
+    .order("created_at", { ascending: false });
+  if (!data?.length) return [];
+  const { data: signed } = await supabase.storage
+    .from(BUCKET)
+    .createSignedUrls(data.map((p) => photoStoragePath(p.photo_url)), 3600);
+  return data
+    .map((p, i) => ({ ...p, photo_url: signed?.[i]?.signedUrl ?? "" }))
+    .filter((p) => p.photo_url);
+}
+
 const SpotPhotos = ({ spotId }: SpotPhotosProps) => {
   const { user } = useAuth();
   const [photos, setPhotos] = useState<SpotPhoto[]>([]);
@@ -29,14 +55,13 @@ const SpotPhotos = ({ spotId }: SpotPhotosProps) => {
       setPhotos([]);
       return;
     }
-    supabase
-      .from("spot_photos")
-      .select("*")
-      .eq("spot_id", spotId)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => {
-        if (data) setPhotos(data);
-      });
+    let cancelled = false;
+    loadPhotos(spotId).then((list) => {
+      if (!cancelled) setPhotos(list);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [spotId, user]);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,24 +84,14 @@ const SpotPhotos = ({ spotId }: SpotPhotosProps) => {
 
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = supabase.storage
-        .from("spot-photos")
-        .getPublicUrl(path);
-
       const { error: insertError } = await supabase
         .from("spot_photos")
-        .insert({ spot_id: spotId, user_id: user.id, photo_url: urlData.publicUrl });
+        .insert({ spot_id: spotId, user_id: user.id, photo_url: path });
 
       if (insertError) throw insertError;
 
       // Refresh photos
-      const { data } = await supabase
-        .from("spot_photos")
-        .select("*")
-        .eq("spot_id", spotId)
-        .order("created_at", { ascending: false });
-
-      if (data) setPhotos(data);
+      setPhotos(await loadPhotos(spotId));
       toast.success("¡Foto subida!");
     } catch (err: any) {
       toast.error("Error al subir la foto");

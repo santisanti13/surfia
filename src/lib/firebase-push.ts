@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { getMessaging, getToken, isSupported, onMessage } from "firebase/messaging";
+import { deleteToken, getMessaging, getToken, isSupported, onMessage } from "firebase/messaging";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { showSystemNotification } from "@/lib/pwa";
@@ -44,20 +44,22 @@ function notificationPermissionGranted(): boolean {
   return "Notification" in window && Notification.permission === "granted";
 }
 
-async function saveRegistration(token: string): Promise<boolean> {
+async function saveRegistration(token: string): Promise<"saved" | "in-use" | "failed"> {
   const { error } = await supabase.functions.invoke("register-push-device", {
     body: { token, platform: "web" },
   });
   if (!error) {
     window.localStorage.setItem(PUSH_REGISTRATION_KEY, "1");
-    return true;
+    return "saved";
   }
+  // Another account used this browser before: its token cannot be taken over.
+  if (error instanceof FunctionsHttpError && error.context.status === 409) return "in-use";
 
   const details = error instanceof FunctionsHttpError
     ? await error.context.text()
     : error.message;
   console.error("No se pudo guardar el dispositivo para avisos:", details);
-  return false;
+  return "failed";
 }
 
 let foregroundListenerBound = false;
@@ -122,7 +124,14 @@ async function registerCurrentDevice(): Promise<PushResult> {
       });
     }
 
-    return (await saveRegistration(token)) ? { status: "registered" } : { status: "storage-error" };
+    let saved = await saveRegistration(token);
+    if (saved === "in-use") {
+      // Drop the previous account's token and register a brand-new one.
+      await deleteToken(messaging);
+      const freshToken = await getToken(messaging, { vapidKey, serviceWorkerRegistration });
+      saved = freshToken ? await saveRegistration(freshToken) : "failed";
+    }
+    return saved === "saved" ? { status: "registered" } : { status: "storage-error" };
   } catch (error) {
     console.error("No se pudo activar Firebase Messaging:", error instanceof Error ? error.message : "error");
     return { status: "registration-error" };

@@ -1,5 +1,6 @@
 import { corsHeaders } from "../_shared/cors.ts";
-import { getSpotByPlayaId, fetchStormglassHours, fetchOpenMeteoHours } from "../_shared/stormglass.ts";
+import { parseForecastInput } from "../_shared/forecast-input.ts";
+import { getSpotByPlayaId, isApprovedSpotLocation, fetchStormglassHours, fetchOpenMeteoHours } from "../_shared/stormglass.ts";
 
 // AEMET beach forecasts provide data in periods per day:
 // Periods: "00-06", "06-12", "12-18", "18-24" (or "00-24" for full day)
@@ -135,28 +136,30 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const body = await req.json().catch(() => ({}));
-    const { playa_id, lat: latIn, lng: lngIn } = body as {
-      playa_id?: string; lat?: number; lng?: number;
-    };
-
-    if (!playa_id && (latIn == null || lngIn == null)) {
-      return new Response(JSON.stringify({ error: "playa_id or lat/lng required" }), {
+    const input = parseForecastInput(await req.json().catch(() => ({})));
+    if (!input.ok) {
+      return new Response(JSON.stringify({ error: input.error }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // ===== 1) Try Stormglass first =====
-    let lat: number | null = typeof latIn === "number" ? latIn : null;
-    let lng: number | null = typeof lngIn === "number" ? lngIn : null;
-    if ((lat == null || lng == null) && playa_id) {
-      const spot = await getSpotByPlayaId(playa_id);
-      if (spot) { lat = spot.lat; lng = spot.lng; }
+    // A beach id only counts when a published spot uses it.
+    const idSpot = input.playaId ? await getSpotByPlayaId(input.playaId) : null;
+    const playa_id = idSpot ? input.playaId : null;
+
+    // ===== 1) Try Stormglass first (published spots only) =====
+    let lat = input.lat;
+    let lng = input.lng;
+    let knownSpot = false;
+    if (lat == null || lng == null) {
+      if (idSpot) { lat = idSpot.lat; lng = idSpot.lng; knownSpot = true; }
+    } else {
+      knownSpot = await isApprovedSpotLocation(lat, lng);
     }
     if (lat != null && lng != null) {
       let sourceName = "stormglass";
-      let hours = await fetchStormglassHours(lat, lng, 72);
+      let hours = knownSpot ? await fetchStormglassHours(lat, lng, 72) : null;
       if (!hours || hours.length === 0) {
         hours = await fetchOpenMeteoHours(lat, lng, 72);
         sourceName = "open-meteo";

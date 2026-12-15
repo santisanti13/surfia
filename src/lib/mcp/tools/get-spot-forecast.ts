@@ -20,6 +20,7 @@ export default defineTool({
       .from("surf_spots")
       .select("id,name,location,lat,lng,playa_id_aemet")
       .eq("id", spot_id)
+      .eq("approved", true)
       .maybeSingle();
 
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };

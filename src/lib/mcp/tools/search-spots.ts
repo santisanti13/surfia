@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
+import { sanitizeSearchTerm } from "../filters";
 
 export default defineTool({
   name: "search_spots",
@@ -24,7 +25,8 @@ export default defineTool({
       .eq("approved", true)
       .limit(limit ?? 20);
 
-    if (query) request = request.or(`name.ilike.%${query}%,location.ilike.%${query}%`);
+    const term = query ? sanitizeSearchTerm(query) : "";
+    if (term) request = request.or(`name.ilike."%${term}%",location.ilike."%${term}%"`);
     if (difficulty) request = request.ilike("difficulty", `%${difficulty}%`);
 
     const { data, error } = await request;

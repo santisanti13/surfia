@@ -15,6 +15,13 @@
       "when": 1797345826063,
       "tag": "0001_add_firebase_push_devices",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797352350596,
+      "tag": "0002_spot_photos_private_read",
+      "breakpoints": true
     }
   ]
 }

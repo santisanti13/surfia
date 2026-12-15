@@ -58,6 +58,11 @@ function supabaseForUser(ctx) {
   });
 }
 
+// src/lib/mcp/filters.ts
+function sanitizeSearchTerm(value) {
+  return value.replace(/[%*"\\(),]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+}
+
 // src/lib/mcp/tools/search-spots.ts
 var search_spots_default = defineTool({
   name: "search_spots",
@@ -75,7 +80,8 @@ var search_spots_default = defineTool({
     }
     const supabase = supabaseForUser(ctx);
     let request = supabase.from("surf_spots").select("id,name,location,lat,lng,wave_type,difficulty").eq("approved", true).limit(limit ?? 20);
-    if (query) request = request.or(`name.ilike.%${query}%,location.ilike.%${query}%`);
+    const term = query ? sanitizeSearchTerm(query) : "";
+    if (term) request = request.or(`name.ilike."%${term}%",location.ilike."%${term}%"`);
     if (difficulty) request = request.ilike("difficulty", `%${difficulty}%`);
     const { data, error } = await request;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
@@ -102,7 +108,7 @@ var get_spot_forecast_default = defineTool2({
       return { content: [{ type: "text", text: "No autenticado" }], isError: true };
     }
     const supabase = supabaseForUser(ctx);
-    const { data: spot, error } = await supabase.from("surf_spots").select("id,name,location,lat,lng,playa_id_aemet").eq("id", spot_id).maybeSingle();
+    const { data: spot, error } = await supabase.from("surf_spots").select("id,name,location,lat,lng,playa_id_aemet").eq("id", spot_id).eq("approved", true).maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!spot) return { content: [{ type: "text", text: "Spot no encontrado" }], isError: true };
     const response = await fetch(`${supabaseProjectUrl()}/functions/v1/aemet-weather`, {

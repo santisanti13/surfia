@@ -35,14 +35,30 @@ Deno.serve(async (req) => {
     const now = new Date().toISOString();
 
     const admin = createClient(supabaseUrl, serviceKey);
-    const { error } = await admin.from("push_devices").upsert({
-      user_id: userId,
-      token: body.token,
-      platform: "web",
-      device_label: deviceLabel,
-      updated_at: now,
-      last_seen_at: now,
-    }, { onConflict: "token" });
+    // A token already registered by another account is never reassigned: the
+    // caller cannot prove the device is theirs, so the app must mint a new one.
+    const { data: existing, error: lookupError } = await admin
+      .from("push_devices").select("id,user_id").eq("token", body.token).limit(1);
+    if (lookupError) {
+      console.error("push device lookup failed:", lookupError.message);
+      return json({ error: "Could not register device" }, 500);
+    }
+    const current = existing?.[0];
+    if (current && current.user_id !== userId) return json({ error: "token_in_use" }, 409);
+
+    const { error } = current
+      ? await admin.from("push_devices")
+        .update({ device_label: deviceLabel, updated_at: now, last_seen_at: now })
+        .eq("id", current.id).eq("user_id", userId)
+      : await admin.from("push_devices").insert({
+        user_id: userId,
+        token: body.token,
+        platform: "web",
+        device_label: deviceLabel,
+        updated_at: now,
+        last_seen_at: now,
+      });
+    if (error?.code === "23505") return json({ error: "token_in_use" }, 409);
     if (error) {
       console.error("push device registration failed:", error.message);
       return json({ error: "Could not register device" }, 500);

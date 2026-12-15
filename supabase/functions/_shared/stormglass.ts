@@ -22,11 +22,43 @@ export async function getSpotByPlayaId(playa_id: string): Promise<SpotCoords | n
       .from("surf_spots")
       .select("id, name, lat, lng")
       .eq("playa_id_aemet", playa_id)
-      .maybeSingle();
-    if (error || !data || data.lat == null || data.lng == null) return null;
-    return data as SpotCoords;
+      .eq("approved", true)
+      .limit(1);
+    const row = data?.[0];
+    if (error || !row || row.lat == null || row.lng == null) return null;
+    return row as SpotCoords;
   } catch {
     return null;
+  }
+}
+
+// True when the coordinates belong to a published spot. Only those may spend
+// the quota-limited Stormglass key; anything else is served by Open-Meteo.
+const KNOWN_SPOT_CACHE = new Map<string, { at: number; known: boolean }>();
+export async function isApprovedSpotLocation(lat: number, lng: number): Promise<boolean> {
+  const cacheKey = `${lat.toFixed(3)},${lng.toFixed(3)}`;
+  const hit = KNOWN_SPOT_CACHE.get(cacheKey);
+  if (hit && Date.now() - hit.at < 3600 * 1000) return hit.known;
+  try {
+    const url = Deno.env.get("SUPABASE_URL");
+    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !key) return false;
+    const sb = createClient(url, key);
+    const d = 0.005;
+    const { data, error } = await sb
+      .from("surf_spots")
+      .select("id")
+      .eq("approved", true)
+      .gte("lat", lat - d).lte("lat", lat + d)
+      .gte("lng", lng - d).lte("lng", lng + d)
+      .limit(1);
+    if (error) return false;
+    const known = (data?.length ?? 0) > 0;
+    if (KNOWN_SPOT_CACHE.size > 2000) KNOWN_SPOT_CACHE.clear();
+    KNOWN_SPOT_CACHE.set(cacheKey, { at: Date.now(), known });
+    return known;
+  } catch {
+    return false;
   }
 }
 

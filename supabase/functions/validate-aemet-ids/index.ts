@@ -1,4 +1,5 @@
 import { corsHeaders } from "../_shared/cors.ts";
+import { PLAYA_ID_RE } from "../_shared/forecast-input.ts";
 import { requireAdmin } from "../_shared/admin-auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -42,6 +43,7 @@ Deno.serve(async (req) => {
       .from("surf_spots")
       .select("id, name, playa_id_aemet")
       .not("playa_id_aemet", "is", null)
+      .eq("approved", true)
       .order("name")
       .range(offset, offset + batchSize - 1);
 
@@ -55,7 +57,8 @@ Deno.serve(async (req) => {
     const { count } = await supabase
       .from("surf_spots")
       .select("id", { count: "exact", head: true })
-      .not("playa_id_aemet", "is", null);
+      .not("playa_id_aemet", "is", null)
+      .eq("approved", true);
 
     const results: Array<{
       id: string; name: string; playa_id_aemet: string; valid: boolean; error?: string;
@@ -66,6 +69,11 @@ Deno.serve(async (req) => {
 
       if (results.length > 0) {
         await new Promise((r) => setTimeout(r, 2500));
+      }
+
+      if (!PLAYA_ID_RE.test(spot.playa_id_aemet)) {
+        results.push({ id: spot.id, name: spot.name, playa_id_aemet: spot.playa_id_aemet, valid: false, error: "Invalid id format" });
+        continue;
       }
 
       try {
@@ -80,6 +88,13 @@ Deno.serve(async (req) => {
         const meta = await metaRes.json();
         if (!meta.datos) {
           results.push({ id: spot.id, name: spot.name, playa_id_aemet: spot.playa_id_aemet, valid: false, error: "No datos URL" });
+          continue;
+        }
+
+        let datosHost = "";
+        try { datosHost = new URL(String(meta.datos)).hostname; } catch { /* invalid URL */ }
+        if (datosHost !== "opendata.aemet.es") {
+          results.push({ id: spot.id, name: spot.name, playa_id_aemet: spot.playa_id_aemet, valid: false, error: "Unexpected datos URL" });
           continue;
         }
 
