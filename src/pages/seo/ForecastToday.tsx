@@ -31,7 +31,7 @@ const ForecastToday = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Seo
-        title={`Previsión de surf hoy en ${z.label} — olas y viento | SurfIA`}
+        title={z.kind === "playa" ? `Surf forecast ${z.label}: previsión de olas hoy | SurfIA` : `Previsión de surf hoy en ${z.label} — olas y viento | SurfIA`}
         description={`¿Hay olas hoy en ${z.label}? Previsión de surf en tiempo real: altura de ola, periodo, viento y mejores spots de ${z.name}.`}
         path={path}
         jsonLd={jsonLd}
@@ -39,7 +39,7 @@ const ForecastToday = () => {
       <Navbar />
       <main className="flex-1 pt-28 pb-16 px-4">
         <div className="max-w-4xl mx-auto">
-          <p className="text-primary font-body text-xs uppercase tracking-widest flex items-center gap-2"><MapPin className="h-4 w-4" /> {z.kind === "ciudad" ? "Ciudad" : "Zona costera"} · {today()}</p>
+          <p className="text-primary font-body text-xs uppercase tracking-widest flex items-center gap-2"><MapPin className="h-4 w-4" /> {z.kind === "ciudad" ? "Ciudad" : z.kind === "playa" ? "Playa" : "Zona costera"} · {today()}</p>
           <h1 className="font-display text-4xl md:text-6xl tracking-tight mt-2">Previsión de surf hoy en {z.label}</h1>
           <p className="mt-5 text-lg text-muted-foreground font-body leading-relaxed">{z.intro}</p>
 
@@ -50,7 +50,7 @@ const ForecastToday = () => {
           </section>
 
           <section className="mt-10">
-            <h2 className="font-display text-3xl tracking-tight mb-4">Dónde hacer surf en {z.name}</h2>
+            <h2 className="font-display text-3xl tracking-tight mb-4">{z.kind === "playa" ? `Playas cerca de ${z.name}` : `Dónde hacer surf en ${z.name}`}</h2>
             <ul className="grid sm:grid-cols-2 gap-3">
               {z.spots.map((s) => (
                 <li key={s} className="glass-card rounded-xl p-4 font-body">{s}</li>

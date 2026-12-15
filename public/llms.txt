@@ -49,3 +49,4 @@ SURFIA combina datos de AEMET, Stormglass y Open-Meteo con un motor de puntuaci�
 - [Previsión de surf hoy: santander](https://surfiaa.com/prevision-surf/santander)
 - [Previsión de surf hoy: gijon](https://surfiaa.com/prevision-surf/gijon)
 - [Previsión de surf hoy: a-coruna](https://surfiaa.com/prevision-surf/a-coruna)
+- [Previsión de surf hoy: zarautz](https://surfiaa.com/prevision-surf/zarautz)

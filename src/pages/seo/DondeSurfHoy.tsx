@@ -26,6 +26,7 @@ const ZoneRow = ({ z }: { z: SurfZone }) => {
 const DondeSurfHoy = () => {
   const zonas = surfZones.filter((z) => z.kind === "zona");
   const ciudades = surfZones.filter((z) => z.kind === "ciudad");
+  const playas = surfZones.filter((z) => z.kind === "playa");
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Seo
@@ -48,6 +49,9 @@ const DondeSurfHoy = () => {
 
           <h2 className="font-display text-3xl tracking-tight mt-12 mb-4">Previsión de surf hoy por ciudad</h2>
           <div className="grid gap-3 sm:grid-cols-2">{ciudades.map((z) => <ZoneRow key={z.slug} z={z} />)}</div>
+
+          <h2 className="font-display text-3xl tracking-tight mt-12 mb-4">Previsión de surf hoy por playa</h2>
+          <div className="grid gap-3 sm:grid-cols-2">{playas.map((z) => <ZoneRow key={z.slug} z={z} />)}</div>
 
           <p className="mt-12 font-body text-muted-foreground">¿Planeando un viaje? Lee nuestra <Link to="/surf-trip-espana" className="text-primary">guía de surf trip por España</Link>.</p>
         </div>

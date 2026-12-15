@@ -187,6 +187,9 @@ const Index = () => {
               </motion.div>
             ))}
           </div>
+          <p className="mt-8 text-center font-body">
+            <Link to="/prevision-surf/zarautz" className="text-primary hover:underline">Previsión de surf hoy en Zarautz →</Link>
+          </p>
         </div>
       </section>
 

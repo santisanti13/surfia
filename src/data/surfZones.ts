@@ -2,7 +2,7 @@ export interface SurfZone {
   slug: string;
   name: string; // "el norte", "Valencia"...
   label: string; // título corto
-  kind: "zona" | "ciudad";
+  kind: "zona" | "ciudad" | "playa";
   lat: number;
   lng: number;
   regionSlug?: string;
@@ -28,6 +28,7 @@ export const surfZones: SurfZone[] = [
   { slug: "santander", name: "Santander", label: "Santander", kind: "ciudad", lat: 43.47, lng: -3.79, regionSlug: "cantabria", intro: "Desde Santander tienes Somo, Loredo y Liencres a menos de 20 minutos, con opciones para cualquier viento.", spots: ["Somo", "Loredo", "Liencres", "El Sardinero"], bestConditions: "Swell del NO con viento S–SO." },
   { slug: "gijon", name: "Gijón", label: "Gijón", kind: "ciudad", lat: 43.54, lng: -5.66, regionSlug: "asturias", intro: "San Lorenzo es la playa urbana de Gijón; Rodiles y Xagó quedan a menos de media hora.", spots: ["San Lorenzo", "Rodiles", "Xagó"], bestConditions: "Swell del NO con viento del S." },
   { slug: "a-coruna", name: "A Coruña", label: "A Coruña", kind: "ciudad", lat: 43.37, lng: -8.4, regionSlug: "galicia", intro: "Orzán y Riazor reciben swell en plena ciudad, y Razo y Doniños están a un paso.", spots: ["Orzán", "Razo", "Doniños"], bestConditions: "Swell del O–NO con viento del S–E." },
+  { slug: "zarautz", name: "Zarautz", label: "Zarautz", kind: "playa", lat: 43.29, lng: -2.17, regionSlug: "pais-vasco", intro: "Zarautz es la playa más larga del País Vasco, con más de dos kilómetros de arena en Gipuzkoa y varios picos repartidos a lo largo de ella. Es una de las playas con más tradición surfera de España y sirve tanto para aprender como para surfistas con experiencia.", spots: ["Zarautz", "Orio", "Zurriola", "Getaria"], bestConditions: "Swell del NO con viento del S." },
 ];
 
 export const getZone = (slug?: string) => surfZones.find((z) => z.slug === slug);
