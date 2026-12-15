@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { showSystemNotification } from "@/lib/pwa";
+import { hasRegisteredPushDevice } from "@/lib/firebase-push";
 
 interface AlertCheck {
   id: string;
@@ -114,13 +115,16 @@ export function useAlertChecker() {
             }
           );
 
-          // System pop-up: shows over the installed web app too
-          await showSystemNotification({
-            title: `🏄 ¡Buenas condiciones en ${spot.name}!`,
-            body: `Olas de ${weather.oleaje?.altura} con viento ${weather.viento?.velocidad}${distText}`,
-            tag: `alert-${alert.id}`,
-            url: `/spots?spot=${spot.id}`,
-          });
+          // Registered devices receive the same alert through Firebase, including
+          // while the app is closed. Avoid a second local system notification.
+          if (!hasRegisteredPushDevice()) {
+            await showSystemNotification({
+              title: `🏄 ¡Buenas condiciones en ${spot.name}!`,
+              body: `Olas de ${weather.oleaje?.altura} con viento ${weather.viento?.velocidad}${distText}`,
+              tag: `alert-${alert.id}`,
+              url: `/spots?spot=${spot.id}`,
+            });
+          }
         }
       } catch {
         // Skip on error

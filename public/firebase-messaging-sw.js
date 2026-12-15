@@ -6,18 +6,19 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
   const data = payload.data || {};
+  const path = data.path || "/alerts";
   self.registration.showNotification(data.title || "Surfia", {
     body: data.body || "Tienes una nueva alerta de surf.",
     icon: "/pwa-192x192.png",
     badge: "/pwa-192x192.png",
-    tag: data.alertId ? `push-${data.alertId}` : "surfia-alert",
-    data: { path: data.path || "/alerts" },
+    tag: data.alertId ? `alert-${data.alertId}` : "surfia-alert",
+    data: { path, url: path },
   });
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const path = event.notification.data?.path || "/alerts";
+  const path = event.notification.data?.path || event.notification.data?.url || "/alerts";
   const target = new URL(path, self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {

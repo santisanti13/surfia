@@ -66,19 +66,21 @@ export async function showSystemNotification(options: {
   body?: string;
   tag?: string;
   url?: string;
+  registration?: ServiceWorkerRegistration;
 }): Promise<boolean> {
   if (notificationState() !== "granted") return false;
 
+  const path = options.url ?? "/";
   const payload: NotificationOptions = {
     body: options.body ?? "",
     tag: options.tag,
     icon: "/pwa-192x192.png",
     badge: "/pwa-192x192.png",
-    data: { url: options.url ?? "/" },
+    data: { url: path, path },
   };
 
   try {
-    const registration = await navigator.serviceWorker?.getRegistration?.();
+    const registration = options.registration ?? await navigator.serviceWorker?.getRegistration?.();
     if (registration) {
       await registration.showNotification(options.title, payload);
       return true;

@@ -6,6 +6,8 @@ import { showSystemNotification } from "@/lib/pwa";
 
 const appId = import.meta.env.VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_APP_ID as string | undefined;
 const vapidKey = import.meta.env.VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_VAPID_KEY as string | undefined;
+const MESSAGING_SCOPE = "/firebase-cloud-messaging-push-scope";
+const PUSH_REGISTRATION_KEY = "surfia:push-device-registered";
 
 export function senderIdFromAppId(value?: string): string {
   return value?.startsWith("1:") ? value.split(":")[1] ?? "" : "";
@@ -32,11 +34,24 @@ export function firebasePushConfigured(): boolean {
   );
 }
 
+export function hasRegisteredPushDevice(): boolean {
+  return typeof window !== "undefined" &&
+    notificationPermissionGranted() &&
+    window.localStorage.getItem(PUSH_REGISTRATION_KEY) === "1";
+}
+
+function notificationPermissionGranted(): boolean {
+  return "Notification" in window && Notification.permission === "granted";
+}
+
 async function saveRegistration(token: string): Promise<boolean> {
   const { error } = await supabase.functions.invoke("register-push-device", {
     body: { token, platform: "web" },
   });
-  if (!error) return true;
+  if (!error) {
+    window.localStorage.setItem(PUSH_REGISTRATION_KEY, "1");
+    return true;
+  }
 
   const details = error instanceof FunctionsHttpError
     ? await error.context.text()
@@ -62,6 +77,7 @@ async function registerCurrentDevice(): Promise<PushResult> {
     }).toString();
     const serviceWorkerRegistration = await navigator.serviceWorker.register(
       `/firebase-messaging-sw.js?${query}`,
+      { scope: MESSAGING_SCOPE },
     );
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const messaging = getMessaging(app);
@@ -74,8 +90,9 @@ async function registerCurrentDevice(): Promise<PushResult> {
         void showSystemNotification({
           title: payload.data?.title ?? "Surfia",
           body: payload.data?.body ?? "Tienes una nueva alerta de surf.",
-          tag: payload.data?.alertId ? `push-${payload.data.alertId}` : undefined,
+          tag: payload.data?.alertId ? `alert-${payload.data.alertId}` : undefined,
           url: payload.data?.path ?? "/alerts",
+          registration: serviceWorkerRegistration,
         });
       });
     }
@@ -102,6 +119,6 @@ export async function enablePush(): Promise<PushResult> {
 
 // Silent synchronization for users who already granted permission earlier.
 export async function syncPushRegistration(): Promise<PushResult> {
-  if (Notification.permission !== "granted") return { status: "denied" };
+  if (typeof window === "undefined" || !notificationPermissionGranted()) return { status: "denied" };
   return registerCurrentDevice();
 }
