@@ -22,7 +22,7 @@ const firebaseConfig = {
 
 export type PushResult =
   | { status: "registered" }
-  | { status: "not-configured" | "unsupported" | "open-in-new-tab" | "denied" | "storage-error" };
+  | { status: "not-configured" | "unsupported" | "open-in-new-tab" | "denied" | "storage-error" | "registration-error" };
 
 export function firebasePushConfigured(): boolean {
   return Boolean(
@@ -62,6 +62,30 @@ async function saveRegistration(token: string): Promise<boolean> {
 
 let foregroundListenerBound = false;
 
+async function waitForActiveServiceWorker(registration: ServiceWorkerRegistration): Promise<void> {
+  if (registration.active) return;
+  const worker = registration.installing ?? registration.waiting;
+  if (!worker) throw new Error("El trabajador de avisos no está disponible");
+
+  await new Promise<void>((resolve, reject) => {
+    const timeout = window.setTimeout(() => {
+      worker.removeEventListener("statechange", onStateChange);
+      reject(new Error("El trabajador de avisos ha tardado demasiado en activarse"));
+    }, 20000);
+    const finish = (error?: Error) => {
+      window.clearTimeout(timeout);
+      worker.removeEventListener("statechange", onStateChange);
+      if (error) reject(error); else resolve();
+    };
+    const onStateChange = () => {
+      if (worker.state === "activated") finish();
+      if (worker.state === "redundant") finish(new Error("El trabajador de avisos fue sustituido"));
+    };
+    worker.addEventListener("statechange", onStateChange);
+    onStateChange();
+  });
+}
+
 async function registerCurrentDevice(): Promise<PushResult> {
   if (!firebasePushConfigured()) return { status: "not-configured" };
   if (!("Notification" in window) || !(await isSupported())) return { status: "unsupported" };
@@ -79,6 +103,7 @@ async function registerCurrentDevice(): Promise<PushResult> {
       `/firebase-messaging-sw.js?${query}`,
       { scope: MESSAGING_SCOPE },
     );
+    await waitForActiveServiceWorker(serviceWorkerRegistration);
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const messaging = getMessaging(app);
     const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration });
@@ -100,7 +125,7 @@ async function registerCurrentDevice(): Promise<PushResult> {
     return (await saveRegistration(token)) ? { status: "registered" } : { status: "storage-error" };
   } catch (error) {
     console.error("No se pudo activar Firebase Messaging:", error instanceof Error ? error.message : "error");
-    return { status: "denied" };
+    return { status: "registration-error" };
   }
 }
 

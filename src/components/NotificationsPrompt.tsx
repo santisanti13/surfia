@@ -51,6 +51,7 @@ export default function NotificationsPrompt() {
       "open-in-new-tab": ["Abre Surfia en su propia pestaña", "El navegador no permite activar avisos dentro del editor de vista previa."],
       denied: ["Permiso de avisos bloqueado", "Activa las notificaciones para Surfia en los ajustes de tu navegador."],
       "storage-error": ["No hemos podido guardar este dispositivo", "Revisa tu conexión e inténtalo de nuevo."],
+      "registration-error": ["No hemos podido conectar con Firebase", "Inténtalo de nuevo en unos minutos desde una pestaña propia de Surfia."],
     } as const;
     const [title, description] = messages[result.status];
     toast.error(title, { description });
