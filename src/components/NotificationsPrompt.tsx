@@ -4,7 +4,8 @@ import { Bell, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { isStandalone, notificationState, requestNotificationPermission } from "@/lib/pwa";
+import { isStandalone, notificationState } from "@/lib/pwa";
+import { enablePush, syncPushRegistration } from "@/lib/firebase-push";
 
 const DISMISS_KEY = "surfia:notifications-prompt-dismissed";
 
@@ -15,6 +16,10 @@ export default function NotificationsPrompt() {
 
   useEffect(() => {
     if (!user) return;
+    if (notificationState() === "granted") {
+      void syncPushRegistration();
+      return;
+    }
     if (notificationState() !== "default") return;
     if (window.localStorage.getItem(DISMISS_KEY)) return;
 
@@ -29,18 +34,27 @@ export default function NotificationsPrompt() {
 
   const enable = async () => {
     setBusy(true);
-    const state = await requestNotificationPermission();
+    const result = await enablePush();
     setBusy(false);
 
-    if (state === "granted") {
+    if (result.status === "registered") {
       toast.success("Avisos activados", {
-        description: "Te avisamos cuando se cumplan las condiciones de tus alertas.",
+        description: "Te avisamos cuando se cumplan tus alertas, incluso con Surfia cerrada en dispositivos compatibles.",
       });
       setVisible(false);
-    } else {
-      toast.error("No hemos podido activar los avisos");
-      dismiss();
+      return;
     }
+
+    const messages = {
+      "not-configured": ["Los avisos aún no están disponibles", "Estamos completando la configuración. Prueba de nuevo más tarde."],
+      unsupported: ["Este navegador no admite avisos", "En iPhone, instala Surfia en la pantalla de inicio y vuelve a intentarlo."],
+      "open-in-new-tab": ["Abre Surfia en su propia pestaña", "El navegador no permite activar avisos dentro del editor de vista previa."],
+      denied: ["Permiso de avisos bloqueado", "Activa las notificaciones para Surfia en los ajustes de tu navegador."],
+      "storage-error": ["No hemos podido guardar este dispositivo", "Revisa tu conexión e inténtalo de nuevo."],
+    } as const;
+    const [title, description] = messages[result.status];
+    toast.error(title, { description });
+    if (result.status === "denied" || result.status === "unsupported") dismiss();
   };
 
   return (
@@ -71,7 +85,7 @@ export default function NotificationsPrompt() {
                 <p className="font-display text-lg leading-tight">Que el oleaje no te pille fuera</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {isStandalone()
-                    ? "Tienes Surfia instalada: activa los avisos y te avisamos cuando rompa buen oleaje."
+                    ? "Tienes Surfia instalada: activa los avisos y te avisamos cuando rompa buen oleaje, también con la app cerrada."
                     : "Activa los avisos y te avisamos cuando se cumplan las condiciones de tus alertas."}
                 </p>
               </div>
@@ -79,7 +93,7 @@ export default function NotificationsPrompt() {
 
             <div className="mt-4 flex gap-2">
               <Button onClick={enable} disabled={busy} variant="hero" className="flex-1 rounded-xl">
-                Activar avisos
+                {busy ? "Activando…" : "Activar avisos"}
               </Button>
               <Button onClick={dismiss} variant="ghost" className="rounded-xl">
                 Ahora no

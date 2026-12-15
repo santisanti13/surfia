@@ -1,0 +1,107 @@
+import { getApp, getApps, initializeApp } from "firebase/app";
+import { getMessaging, getToken, isSupported, onMessage } from "firebase/messaging";
+import { FunctionsHttpError } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+import { showSystemNotification } from "@/lib/pwa";
+
+const appId = import.meta.env.VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_APP_ID as string | undefined;
+const vapidKey = import.meta.env.VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_VAPID_KEY as string | undefined;
+
+export function senderIdFromAppId(value?: string): string {
+  return value?.startsWith("1:") ? value.split(":")[1] ?? "" : "";
+}
+
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_WEB_API_KEY as string | undefined,
+  projectId: import.meta.env.VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_PROJECT_ID as string | undefined,
+  appId,
+  messagingSenderId: senderIdFromAppId(appId),
+};
+
+export type PushResult =
+  | { status: "registered" }
+  | { status: "not-configured" | "unsupported" | "open-in-new-tab" | "denied" | "storage-error" };
+
+export function firebasePushConfigured(): boolean {
+  return Boolean(
+    firebaseConfig.apiKey &&
+    firebaseConfig.projectId &&
+    firebaseConfig.appId &&
+    firebaseConfig.messagingSenderId &&
+    vapidKey,
+  );
+}
+
+async function saveRegistration(token: string): Promise<boolean> {
+  const { error } = await supabase.functions.invoke("register-push-device", {
+    body: { token, platform: "web" },
+  });
+  if (!error) return true;
+
+  const details = error instanceof FunctionsHttpError
+    ? await error.context.text()
+    : error.message;
+  console.error("No se pudo guardar el dispositivo para avisos:", details);
+  return false;
+}
+
+let foregroundListenerBound = false;
+
+async function registerCurrentDevice(): Promise<PushResult> {
+  if (!firebasePushConfigured()) return { status: "not-configured" };
+  if (!("Notification" in window) || !(await isSupported())) return { status: "unsupported" };
+  if (window.top !== window.self) return { status: "open-in-new-tab" };
+  if (Notification.permission !== "granted") return { status: "denied" };
+
+  try {
+    const query = new URLSearchParams({
+      apiKey: firebaseConfig.apiKey!,
+      projectId: firebaseConfig.projectId!,
+      appId: firebaseConfig.appId!,
+      messagingSenderId: firebaseConfig.messagingSenderId,
+    }).toString();
+    const serviceWorkerRegistration = await navigator.serviceWorker.register(
+      `/firebase-messaging-sw.js?${query}`,
+    );
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    const messaging = getMessaging(app);
+    const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration });
+    if (!token) return { status: "denied" };
+
+    if (!foregroundListenerBound) {
+      foregroundListenerBound = true;
+      onMessage(messaging, (payload) => {
+        void showSystemNotification({
+          title: payload.data?.title ?? "Surfia",
+          body: payload.data?.body ?? "Tienes una nueva alerta de surf.",
+          tag: payload.data?.alertId ? `push-${payload.data.alertId}` : undefined,
+          url: payload.data?.path ?? "/alerts",
+        });
+      });
+    }
+
+    return (await saveRegistration(token)) ? { status: "registered" } : { status: "storage-error" };
+  } catch (error) {
+    console.error("No se pudo activar Firebase Messaging:", error instanceof Error ? error.message : "error");
+    return { status: "denied" };
+  }
+}
+
+// Must be called from a user gesture: browsers ignore automatic permission prompts.
+export async function enablePush(): Promise<PushResult> {
+  if (!firebasePushConfigured()) return { status: "not-configured" };
+  if (!("Notification" in window) || !(await isSupported())) return { status: "unsupported" };
+  if (window.top !== window.self) return { status: "open-in-new-tab" };
+
+  const permission = Notification.permission === "granted"
+    ? "granted"
+    : await Notification.requestPermission();
+  if (permission !== "granted") return { status: "denied" };
+  return registerCurrentDevice();
+}
+
+// Silent synchronization for users who already granted permission earlier.
+export async function syncPushRegistration(): Promise<PushResult> {
+  if (Notification.permission !== "granted") return { status: "denied" };
+  return registerCurrentDevice();
+}

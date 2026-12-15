@@ -148,6 +148,64 @@ export type Database = {
         }
         Relationships: []
       }
+      push_alert_states: {
+        Row: {
+          alert_id: string
+          last_sent_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alert_id: string
+          last_sent_at?: string | null
+        }
+        Update: {
+          alert_id?: string
+          last_sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_alert_states_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: true
+            referencedRelation: "user_alerts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_devices: {
+        Row: {
+          created_at: string
+          device_label: string | null
+          id: string
+          last_seen_at: string
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_label?: string | null
+          id?: string
+          last_seen_at?: string
+          platform?: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_label?: string | null
+          id?: string
+          last_seen_at?: string
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       spot_checkins: {
         Row: {
           created_at: string

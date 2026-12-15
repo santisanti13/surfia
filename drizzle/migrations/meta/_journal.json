@@ -8,6 +8,13 @@
       "when": 1797249161020,
       "tag": "0000_restrict_profiles_public_read",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797345826063,
+      "tag": "0001_add_firebase_push_devices",
+      "breakpoints": true
     }
   ]
 }
