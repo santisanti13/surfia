@@ -7,6 +7,7 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, Plus, Flame, LocateFixed } from "lucide-react";
 import { toast } from "sonner";
+import { useSearchParams } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import SpotDetailPanel from "@/components/SpotDetailPanel";
@@ -99,6 +100,19 @@ const Spots = () => {
 
   useEffect(() => { fetchSpots(); }, [fetchSpots]);
 
+  // Open the spot named in ?spot=<id>: landing cards and push notifications link here.
+  const [searchParams] = useSearchParams();
+  const linkedSpotId = searchParams.get("spot");
+  const openedLinkRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!linkedSpotId || openedLinkRef.current === linkedSpotId) return;
+    const spot = spots.find((s) => s.id === linkedSpotId);
+    if (!spot) return;
+    openedLinkRef.current = linkedSpotId;
+    setSelectedSpot(spot);
+    mapRef.current?.setView([spot.lat, spot.lng], 12);
+  }, [linkedSpotId, spots]);
+
   // Restore last known position so the list stays sorted between visits
   useEffect(() => {
     try {
@@ -160,8 +174,9 @@ const Spots = () => {
   useEffect(() => {
     if (loading || !mapContainerRef.current || mapRef.current) return;
 
-    const center: [number, number] = userPos || [40.4168, -3.7038];
-    const zoom = userPos ? 10 : 6;
+    const linked = spots.find((s) => s.id === linkedSpotId);
+    const center: [number, number] = linked ? [linked.lat, linked.lng] : userPos || [40.4168, -3.7038];
+    const zoom = linked ? 12 : userPos ? 10 : 6;
 
     const map = L.map(mapContainerRef.current, { center, zoom, zoomControl: false });
 

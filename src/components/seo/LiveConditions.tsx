@@ -11,7 +11,7 @@ export const useLiveConditions = (lat: number, lng: number) =>
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke("aemet-weather", { body: { lat, lng } });
       if (error || !data || data.error) throw new Error("sin datos");
-      return data as { oleaje?: { altura: string; periodo: string; direccion: string }; viento?: { velocidad: string; direccion: string }; score?: number };
+      return data as { oleaje?: { altura: string; periodo: string; direccion: string }; viento?: { velocidad: string; direccion: string }; temperatura?: { agua?: string }; score?: number };
     },
   });
 

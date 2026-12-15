@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getScoreLabel } from "@/lib/surf-score";
 import { motion } from "framer-motion";
 import { X, Waves, Wind, Thermometer, Sun, MapPin, Navigation, Loader2, AlertTriangle, Heart, Bell, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -61,13 +62,6 @@ function generateMockWeather(): WeatherData {
 function getScoreColor(score: number): string {
   if (score >= 5) return "text-ocean-mid";
   return "text-destructive";
-}
-
-function getScoreLabel(score: number): string {
-  if (score >= 8) return "ÉPICO";
-  if (score >= 6) return "BUENO";
-  if (score >= 4) return "REGULAR";
-  return "POBRE";
 }
 
 const SpotDetailPanel = ({ spot, userPos, onClose, getDistance }: SpotDetailPanelProps) => {

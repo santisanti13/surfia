@@ -9,36 +9,37 @@ import SpotCard from "@/components/SpotCard";
 import Footer from "@/components/Footer";
 import StickyMobileCta from "@/components/StickyMobileCta";
 import Seo from "@/components/Seo";
+import { useLiveConditions } from "@/components/seo/LiveConditions";
+import { formatReading, readingNumber } from "@/lib/surf-score";
 
+// Coordinates match the approved spots in the database; the figures come from today's forecast.
 const spots = [
   {
+    id: "298a927a-eec3-4c92-bd31-cdcbc3d331a7",
     name: "Mundaka",
     location: "Vizcaya, País Vasco",
     image: "https://images.unsplash.com/photo-1502680390469-be75c86b636f?q=80&w=2070&auto=format&fit=crop",
-    swell: "2-3 m",
-    wind: "Offshore 12 nudos",
-    temp: "15°C",
-    rating: "Épico",
+    lat: 43.4073,
+    lng: -2.6981,
   },
   {
+    id: "48685975-3f3e-44bc-92fe-bc5875adaf53",
     name: "Zarautz",
     location: "Gipuzkoa, País Vasco",
     image: "https://images.unsplash.com/photo-1515404929826-76fff9fef6fe?q=80&w=2070&auto=format&fit=crop",
-    swell: "1-1,5 m",
-    wind: "Cross-off 8 nudos",
-    temp: "16°C",
-    rating: "Bueno",
+    lat: 43.2847,
+    lng: -2.1694,
   },
   {
+    id: "2704be1b-0e26-4829-a3fe-0a460c1982c0",
     name: "El Confital",
     location: "Gran Canaria, Canarias",
     image: "https://images.unsplash.com/photo-1526342122811-2a9c8512023d?q=80&w=2070&auto=format&fit=crop",
-    swell: "2-3,5 m",
-    wind: "Suave 5 nudos",
-    temp: "20°C",
-    rating: "Épico",
+    lat: 28.1597,
+    lng: -15.4397,
   },
 ];
+const featuredSpot = spots[1];
 
 const features = [
   { icon: BarChart3, title: "Previsiones a 16 días" },
@@ -62,6 +63,10 @@ const Index = () => {
   const imgY = useTransform(heroP, [0, 1], ["0%", "20%"]);
   const contentY = useTransform(heroP, [0, 1], ["0%", "-40%"]);
   const contentOpacity = useTransform(heroP, [0, 0.7], [1, 0]);
+  const live = useLiveConditions(featuredSpot.lat, featuredSpot.lng);
+  const swellHeight = readingNumber(live.data?.oleaje?.altura);
+  const swellPeriod = readingNumber(live.data?.oleaje?.periodo);
+  const pending = live.isLoading ? "…" : "—";
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Seo
@@ -253,20 +258,26 @@ const Index = () => {
           >
           <TiltCard className="glass-card rounded-2xl p-8 glow-primary">
             <div className="text-center mb-8">
-              <p className="text-sm text-muted-foreground uppercase tracking-widest font-body">Mar de fondo actual</p>
-              <p className="text-7xl font-display mt-2 text-gradient-ocean"><Counter to={2.1} decimals={1} suffix=" m" /></p>
-              <p className="text-muted-foreground font-body mt-1">@ <Counter to={14} /> s ONO</p>
+              <p className="text-sm text-muted-foreground uppercase tracking-widest font-body">Mar de fondo ahora en {featuredSpot.name}</p>
+              <p className="text-7xl font-display mt-2 text-gradient-ocean" data-testid="live-swell">
+                {swellHeight != null ? <Counter to={swellHeight} decimals={1} suffix=" m" /> : pending}
+              </p>
+              <p className="text-muted-foreground font-body mt-1">
+                {swellPeriod != null
+                  ? <>@ <Counter to={swellPeriod} /> s {live.data?.oleaje?.direccion}</>
+                  : live.isLoading ? "Cargando la previsión de hoy…" : "Previsión no disponible ahora mismo"}
+              </p>
             </div>
             <div className="grid grid-cols-3 gap-4">
               {[
-                { icon: Waves, label: "Oleaje", value: "2-2,5 m" },
-                { icon: Wind, label: "Viento", value: "12 nudos" },
-                { icon: Thermometer, label: "Agua", value: "16°C" },
+                { icon: Waves, label: "Oleaje", value: formatReading(live.data?.oleaje?.altura) },
+                { icon: Wind, label: "Viento", value: formatReading(live.data?.viento?.velocidad) },
+                { icon: Thermometer, label: "Agua", value: formatReading(live.data?.temperatura?.agua) },
               ].map((item) => (
                 <div key={item.label} className="text-center p-4 rounded-xl glass-card glass-hover">
                   <item.icon className="h-5 w-5 text-primary mx-auto mb-2" />
                   <p className="text-xs text-muted-foreground font-body uppercase tracking-wider">{item.label}</p>
-                  <p className="text-lg font-display mt-1">{item.value}</p>
+                  <p className="text-lg font-display mt-1">{item.value ?? pending}</p>
                 </div>
               ))}
             </div>
