@@ -66,7 +66,7 @@ export default function NotificationsPrompt() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 120, opacity: 0 }}
           transition={{ type: "spring", stiffness: 320, damping: 30 }}
-          className="fixed inset-x-4 bottom-4 z-[70] mx-auto max-w-md"
+          className="fixed inset-x-4 bottom-24 z-[70] mx-auto max-w-md md:bottom-4"
         >
           <div className="glass-panel relative rounded-2xl p-4 pr-10 shadow-2xl">
             <button
